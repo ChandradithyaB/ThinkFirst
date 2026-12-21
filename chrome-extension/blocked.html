@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Think First — AI Website Paused</title>
+    <style>
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #0b1117;
+        color: #f8fafc;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        padding: 24px;
+      }
+      .card {
+        width: 100%;
+        max-width: 560px;
+        background: #141c24;
+        border: 1px solid #243040;
+        border-radius: 24px;
+        padding: 36px;
+        box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
+      }
+      .kicker {
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: #5eead4;
+        margin: 0 0 12px;
+      }
+      h1 {
+        font-size: 30px;
+        line-height: 1.2;
+        margin: 0 0 12px;
+        font-weight: 700;
+      }
+      .site-name {
+        color: #fda4af;
+      }
+      p.lead {
+        color: #cbd5e1;
+        font-size: 15px;
+        line-height: 1.6;
+        margin: 0 0 24px;
+      }
+      .timer-box {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: #0f172a;
+        border: 1px solid #1e293b;
+        border-radius: 14px;
+        padding: 14px 18px;
+        margin-bottom: 20px;
+      }
+      .timer-box span {
+        font-size: 13px;
+        color: #94a3b8;
+      }
+      .timer-box strong {
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 20px;
+        color: #5eead4;
+      }
+      label {
+        display: block;
+        font-size: 13px;
+        font-weight: 600;
+        color: #e2e8f0;
+        margin-bottom: 8px;
+      }
+      textarea {
+        width: 100%;
+        min-height: 92px;
+        border-radius: 14px;
+        border: 1px solid #334155;
+        background: #0b1117;
+        color: #f8fafc;
+        font-family: inherit;
+        font-size: 14px;
+        padding: 12px 14px;
+        resize: vertical;
+        outline: none;
+      }
+      textarea:focus {
+        border-color: #14b8a6;
+      }
+      .counter {
+        margin-top: 6px;
+        font-size: 12px;
+        color: #94a3b8;
+      }
+      .actions {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 10px;
+        margin-top: 22px;
+      }
+      @media (min-width: 480px) {
+        .actions { grid-template-columns: 1.2fr 1fr; }
+      }
+      button, a.btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 48px;
+        border-radius: 14px;
+        font-size: 14px;
+        font-weight: 600;
+        padding: 12px 16px;
+        text-decoration: none;
+        cursor: pointer;
+        border: none;
+        transition: opacity 0.15s ease, background 0.15s ease;
+      }
+      .btn-primary {
+        background: #0f766e;
+        color: #ffffff;
+      }
+      .btn-primary:hover { background: #115e59; }
+      .btn-secondary {
+        background: transparent;
+        border: 1px solid #334155;
+        color: #e2e8f0;
+      }
+      .btn-secondary:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+      }
+      .strict-note {
+        margin-top: 16px;
+        font-size: 13px;
+        color: #fda4af;
+        background: rgba(190, 18, 60, 0.12);
+        border: 1px solid rgba(190, 18, 60, 0.35);
+        border-radius: 12px;
+        padding: 12px 14px;
+        display: none;
+      }
+      .footer {
+        margin-top: 20px;
+        font-size: 12px;
+        color: #64748b;
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <p class="kicker">ThinkFirst Intercept Gate</p>
+      <h1>Hold on — <span class="site-name" id="site">this AI site</span> is paused.</h1>
+      <p class="lead">
+        Take a quick breath and attempt the problem in your own words before asking AI. Building the habit of
+        first-thought effort strengthens reasoning and memory.
+      </p>
+
+      <div class="timer-box">
+        <span id="timerLabel">Required thinking pause</span>
+        <strong id="countdown">15s</strong>
+      </div>
+
+      <div id="reflectionWrap">
+        <label for="thoughtInput">What have you already tried—or what is your own first idea?</label>
+        <textarea
+          id="thoughtInput"
+          placeholder="Write at least 8 words explaining your starting thought before continuing..."
+        ></textarea>
+        <p class="counter" id="wordCount">0 / 8 words drafted locally (never sent anywhere)</p>
+      </div>
+
+      <div class="strict-note" id="strictBanner">
+        Strict Focus Mode is ON in the ThinkFirst extension. Temporary passes are disabled until you turn Strict Mode
+        off in the toolbar popup.
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn-primary" id="closeBtn">Back to My Own Thinking</button>
+        <button type="button" class="btn-secondary" id="unlockBtn" disabled>Wait 15s…</button>
+      </div>
+
+      <div class="footer">
+        <span id="blockedStat">Blocked locally</span>
+        <span>Privacy-first · Zero data sent</span>
+      </div>
+    </main>
+
+    <script>
+      const params = new URLSearchParams(window.location.search);
+      const site = params.get('site') || 'this AI site';
+      const target = params.get('target') || `https://${site}`;
+      const isStrict = params.get('strict') === '1';
+
+      document.getElementById('site').textContent = site;
+
+      const countdownEl = document.getElementById('countdown');
+      const timerLabelEl = document.getElementById('timerLabel');
+      const unlockBtn = document.getElementById('unlockBtn');
+      const thoughtInput = document.getElementById('thoughtInput');
+      const wordCountEl = document.getElementById('wordCount');
+      const strictBanner = document.getElementById('strictBanner');
+      const reflectionWrap = document.getElementById('reflectionWrap');
+      const closeBtn = document.getElementById('closeBtn');
+
+      let remaining = 15;
+
+      function countWords(str) {
+        return str.trim() ? str.trim().split(/\s+/).filter(Boolean).length : 0;
+      }
+
+      function syncUnlockButton() {
+        if (isStrict) {
+          unlockBtn.style.display = 'none';
+          strictBanner.style.display = 'block';
+          reflectionWrap.style.display = 'none';
+          countdownEl.textContent = 'Locked';
+          timerLabelEl.textContent = 'Strict Focus Mode active';
+          return;
+        }
+        const words = countWords(thoughtInput.value);
+        wordCountEl.textContent = `${words} / 8 words drafted locally (never sent anywhere)`;
+        const ready = remaining <= 0 && words >= 8;
+        unlockBtn.disabled = !ready;
+        if (remaining > 0) {
+          unlockBtn.textContent = `Wait ${remaining}s…`;
+        } else if (words < 8) {
+          unlockBtn.textContent = `Write ${8 - words} more word${8 - words === 1 ? '' : 's'}`;
+        } else {
+          unlockBtn.textContent = 'Allow 10m Pass';
+        }
+      }
+
+      if (!isStrict) {
+        const iv = setInterval(() => {
+          remaining = Math.max(0, remaining - 1);
+          countdownEl.textContent = remaining > 0 ? `${remaining}s` : 'Ready';
+          if (remaining === 0) {
+            timerLabelEl.textContent = 'Pause complete — write your first thought';
+            clearInterval(iv);
+          }
+          syncUnlockButton();
+        }, 1000);
+        thoughtInput.addEventListener('input', syncUnlockButton);
+      }
+      syncUnlockButton();
+
+      closeBtn.addEventListener('click', () => {
+        chrome.storage.local.get('tf_blocker_v2', (data) => {
+          const appUrl = data?.tf_blocker_v2?.lastWebAppUrl;
+          if (appUrl) {
+            window.location.href = appUrl;
+          } else if (history.length > 1) {
+            history.back();
+          } else {
+            window.close();
+          }
+        });
+      });
+
+      unlockBtn.addEventListener('click', () => {
+        if (unlockBtn.disabled || isStrict) return;
+        chrome.runtime.sendMessage({ type: 'GRANT_TEMP_PASS', site, minutes: 10 }, (res) => {
+          if (res && res.ok) {
+            window.location.href = target;
+          }
+        });
+      });
+
+      chrome.storage.local.get('tf_blocker_v2', (data) => {
+        const count = data?.tf_blocker_v2?.blockedToday || 1;
+        document.getElementById('blockedStat').textContent = `${count} AI visit${count === 1 ? '' : 's'} stopped today`;
+      });
+    </script>
+  </body>
+</html>

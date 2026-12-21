@@ -1,0 +1,31 @@
+{
+  "manifest_version": 3,
+  "name": "ThinkFirst — Connected AI Website Blocker",
+  "version": "2.5.0",
+  "description": "Connects securely with ThinkFirst to sync blocked & unblocked sites and Focus Shield, and automatically pauses ChatGPT, Claude, Gemini, Perplexity, Copilot, DeepSeek, Grok, or any *.ai site.",
+  "permissions": ["storage", "tabs", "scripting"],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "http://localhost:3000/*",
+        "http://127.0.0.1:3000/*",
+        "https://ais-dev-lfnrxhnn6lg4vo5g5rcwpk-86897600373.us-east1.run.app/*",
+        "https://ais-pre-lfnrxhnn6lg4vo5g5rcwpk-86897600373.us-east1.run.app/*"
+      ],
+      "js": ["content_bridge.js"],
+      "run_at": "document_start",
+      "all_frames": true,
+      "match_origin_as_fallback": true
+    }
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "ThinkFirst AI Blocker"
+  }
+}

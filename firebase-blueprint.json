@@ -1,0 +1,385 @@
+{
+  "entities": {
+    "UserSettings": {
+      "title": "UserSettings",
+      "description": "Private non-PII user preferences for ThinkFirst.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "dailyGoal": {
+          "type": "integer"
+        },
+        "theme": {
+          "type": "string",
+          "enum": ["light", "dark"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "dailyGoal", "theme", "createdAt", "updatedAt"]
+    },
+    "SessionRecord": {
+      "title": "SessionRecord",
+      "description": "A completed independent thinking exercise attempt.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "exerciseId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "exerciseTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "domain": {
+          "type": "string",
+          "enum": [
+            "Critical Reasoning",
+            "Problem Solving",
+            "Creative Ideation",
+            "Memory & Recall",
+            "Independent Writing"
+          ]
+        },
+        "completedAt": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "durationSeconds": {
+          "type": "integer"
+        },
+        "draftText": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "wordCount": {
+          "type": "integer"
+        },
+        "wordsBeforeFirstHint": {
+          "type": "integer"
+        },
+        "hintsUsed": {
+          "type": "integer"
+        },
+        "modesUsed": {
+          "type": "array",
+          "description": "Bounded list of up to 12 mentor consultation mode names."
+        },
+        "completedSolo": {
+          "type": "boolean"
+        },
+        "confidenceBefore": {
+          "type": "integer"
+        },
+        "confidenceAfter": {
+          "type": "integer"
+        },
+        "recallNote": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "reasoningScore": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "exerciseId",
+        "exerciseTitle",
+        "domain",
+        "completedAt",
+        "durationSeconds",
+        "draftText",
+        "wordCount",
+        "wordsBeforeFirstHint",
+        "hintsUsed",
+        "modesUsed",
+        "completedSolo",
+        "confidenceBefore",
+        "confidenceAfter",
+        "recallNote",
+        "createdAt"
+      ]
+    },
+    "CustomExercise": {
+      "title": "CustomExercise",
+      "description": "A personalized thinking drill generated for a student's weak domain.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "domain": {
+          "type": "string",
+          "enum": [
+            "Critical Reasoning",
+            "Problem Solving",
+            "Creative Ideation",
+            "Memory & Recall",
+            "Independent Writing"
+          ]
+        },
+        "prompt": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "thinkingGoal": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "soloTargetWords": {
+          "type": "integer"
+        },
+        "estimatedMinutes": {
+          "type": "integer"
+        },
+        "recallPrompt": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "difficulty": {
+          "type": "string",
+          "enum": ["Foundational", "Intermediate", "Stretch"]
+        },
+        "isPersonalized": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "title",
+        "domain",
+        "prompt",
+        "thinkingGoal",
+        "soloTargetWords",
+        "estimatedMinutes",
+        "recallPrompt",
+        "difficulty",
+        "isPersonalized",
+        "createdAt"
+      ]
+    },
+    "CustomEvaluatorLab": {
+      "title": "CustomEvaluatorLab",
+      "description": "A generated critical verification challenge for spotting flaws in AI answers.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "topic": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "questionAsked": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "aiResponseSentences": {
+          "type": "array",
+          "description": "Bounded list of 5 sentences forming the simulated AI response."
+        },
+        "flawedIndices": {
+          "type": "array",
+          "description": "Bounded list of flawed sentence indices."
+        },
+        "flawExplanations": {
+          "type": "array",
+          "description": "Bounded list of explanations matching flawed indices."
+        },
+        "lessonSummary": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "title",
+        "topic",
+        "questionAsked",
+        "aiResponseSentences",
+        "flawedIndices",
+        "flawExplanations",
+        "lessonSummary",
+        "createdAt"
+      ]
+    },
+    "HabitQuizRecord": {
+      "title": "HabitQuizRecord",
+      "description": "A student response to an AI appropriateness scenario.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "scenarioId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "chosen": {
+          "type": "string",
+          "enum": ["avoid", "guided", "appropriate"]
+        },
+        "isCorrect": {
+          "type": "boolean"
+        },
+        "answeredAt": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "scenarioId", "chosen", "isCorrect", "answeredAt", "createdAt"]
+    },
+    "EvaluatorRecord": {
+      "title": "EvaluatorRecord",
+      "description": "A student evaluation submission on an AI verification lab.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "labId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "labTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "completedAt": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "selectedIndices": {
+          "type": "array",
+          "description": "Bounded list of selected sentence indices."
+        },
+        "correctCaught": {
+          "type": "integer"
+        },
+        "totalFlaws": {
+          "type": "integer"
+        },
+        "falsePositives": {
+          "type": "integer"
+        },
+        "studentNote": {
+          "type": "string",
+          "maxLength": 800
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "labId",
+        "labTitle",
+        "completedAt",
+        "selectedIndices",
+        "correctCaught",
+        "totalFlaws",
+        "falsePositives",
+        "studentNote",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserSettings" },
+      "description": "Owner-private non-PII user preferences."
+    },
+    "/users/{userId}/sessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/SessionRecord" },
+      "description": "Completed independent thinking practice sessions owned by userId."
+    },
+    "/users/{userId}/customExercises/{exerciseId}": {
+      "schema": { "$ref": "#/entities/CustomExercise" },
+      "description": "Personalized targeted drills generated for userId."
+    },
+    "/users/{userId}/customLabs/{labId}": {
+      "schema": { "$ref": "#/entities/CustomEvaluatorLab" },
+      "description": "Generated AI evaluation labs owned by userId."
+    },
+    "/users/{userId}/habitRecords/{scenarioId}": {
+      "schema": { "$ref": "#/entities/HabitQuizRecord" },
+      "description": "Answered AI habit judgment scenarios owned by userId."
+    },
+    "/users/{userId}/evaluatorRecords/{recordId}": {
+      "schema": { "$ref": "#/entities/EvaluatorRecord" },
+      "description": "Submitted AI flaw verification attempts owned by userId."
+    }
+  }
+}

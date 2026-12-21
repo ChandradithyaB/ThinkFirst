@@ -1,0 +1,6 @@
+{
+  "name": "ThinkFirst",
+  "description": "An independent thinking coach and healthy AI habit tracker designed to rebuild reasoning skills, guide Socratic learning, verify AI outputs, and reduce AI dependency over time.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
