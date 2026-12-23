@@ -1,15 +1,14 @@
 import { useEffect, useMemo, useState } from 'react';
 import { onAuthStateChanged, signInWithPopup, signOut, type User } from 'firebase/auth';
 import {
-  BarChart3,
-  BookOpenCheck,
-  ClipboardCheck,
   Compass,
   Flame,
   Heart,
   ShieldBan,
   ShieldCheck,
   SlidersHorizontal,
+  Snowflake,
+  User as UserIcon,
   Zap,
 } from 'lucide-react';
 import type {
@@ -23,11 +22,12 @@ import type {
   GamificationState,
   HabitQuizRecord,
   LocalAccount,
+  RecoveryEvent,
+  RecoveryReason,
   SessionRecord,
   ShieldEvent,
   ShieldState,
   StudentProfile,
-  ThinkingDomain,
 } from './types';
 import {
   buildSampleHistory,
@@ -36,10 +36,12 @@ import {
   STARTER_EVALUATOR_LABS,
   STARTER_EXERCISES,
 } from './data/seedContent';
-import { computeAutonomyLevel, computeStreakDays, toLocalDateKey } from './utils/analytics';
-import { buildAdaptiveTrainingPlan } from './utils/adaptiveEngine';
+import { computeAutonomyLevel, toLocalDateKey } from './utils/analytics';
 import {
-  buildDailyQuests,
+  computeAiFreeStreak,
+  previewRecoveryStreakImpact,
+} from './utils/streak';
+import {
   computeRankFromXp,
   createDefaultGamification,
 } from './utils/gamification';
@@ -63,28 +65,36 @@ import { HabitsView } from './components/HabitsView';
 import { AssessmentsView } from './components/AssessmentsView';
 import { ProgressView } from './components/ProgressView';
 import { BlockedOverlayModal } from './components/BlockedOverlayModal';
+import { PrivacyModal } from './components/PrivacyModal';
 import { PWAInstallSheet } from './components/PWAInstallSheet';
 import { OfflineBanner } from './components/OfflineBanner';
-import { SignInPage } from './components/SignInPage';
 import { XpToast, type XpToastData } from './components/XpToast';
+import { RecoveryModal } from './components/RecoveryModal';
 import { useExtensionBridge } from './hooks/useExtensionBridge';
 
-type TabKey = 'practice' | 'assess' | 'shield' | 'habits' | 'progress';
+type TabKey = 'learn' | 'shield' | 'me' | 'assess' | 'habits';
 
 const STORAGE_KEY = 'thinkfirst_state_v1';
 const TAB_STORAGE_KEY = 'thinkfirst_active_tab';
-const VALID_TABS: TabKey[] = ['practice', 'assess', 'shield', 'habits', 'progress'];
+const VALID_TABS: TabKey[] = ['learn', 'shield', 'me', 'assess', 'habits'];
+
+function normalizeLegacyTab(raw: string | null | undefined): TabKey | null {
+  if (!raw) return null;
+  if (raw === 'practice') return 'learn';
+  if (raw === 'progress') return 'me';
+  return VALID_TABS.includes(raw as TabKey) ? (raw as TabKey) : null;
+}
 
 function loadInitialTab(): TabKey {
   try {
-    const hash = window.location.hash.replace(/^#/, '').trim() as TabKey;
-    if (VALID_TABS.includes(hash)) return hash;
-    const saved = window.localStorage.getItem(TAB_STORAGE_KEY) as TabKey | null;
-    if (saved && VALID_TABS.includes(saved)) return saved;
+    const hash = normalizeLegacyTab(window.location.hash.replace(/^#/, '').trim());
+    if (hash) return hash;
+    const saved = normalizeLegacyTab(window.localStorage.getItem(TAB_STORAGE_KEY));
+    if (saved) return saved;
   } catch {
     // Ignore storage/hash access errors
   }
-  return 'practice';
+  return 'learn';
 }
 
 const DEFAULT_PROFILE: StudentProfile = {
@@ -94,6 +104,16 @@ const DEFAULT_PROFILE: StudentProfile = {
   monitoringEnabled: false,
   consentUpdatedAt: null,
 };
+
+function createGuestAccount(level: EducationLevel = 'High School'): LocalAccount {
+  return {
+    id: 'guest-local',
+    name: 'Guest',
+    email: '',
+    educationLevel: level,
+    signedInAt: new Date().toISOString(),
+  };
+}
 
 function createDefaultState(): AppState {
   return {
@@ -106,12 +126,13 @@ function createDefaultState(): AppState {
     profile: DEFAULT_PROFILE,
     cognitiveAssessments: [],
     dependencyAssessments: [],
-    localAccount: null,
+    localAccount: createGuestAccount(),
     gamification: createDefaultGamification(),
     dailyGoal: 2,
     theme: 'light',
     onboardingDismissed: false,
     usingSampleData: false,
+    recoveryEvents: [],
   };
 }
 
@@ -128,6 +149,7 @@ function loadInitialState(): AppState {
           ...parsed.shield,
           apps: Array.isArray(parsed.shield.apps) ? parsed.shield.apps : defaults.shield.apps,
           events: Array.isArray(parsed.shield.events) ? parsed.shield.events : [],
+          unlockReasons: Array.isArray(parsed.shield.unlockReasons) ? parsed.shield.unlockReasons : [],
         }
       : defaults.shield;
 
@@ -180,31 +202,37 @@ function loadInitialState(): AppState {
       cognitiveAssessments: Array.isArray(parsed.cognitiveAssessments) ? parsed.cognitiveAssessments : [],
       dependencyAssessments: Array.isArray(parsed.dependencyAssessments) ? parsed.dependencyAssessments : [],
       localAccount:
-        parsed.localAccount && typeof parsed.localAccount.name === 'string' ? parsed.localAccount : null,
+        parsed.localAccount && typeof parsed.localAccount.name === 'string'
+          ? parsed.localAccount
+          : createGuestAccount(),
       gamification,
       dailyGoal: typeof parsed.dailyGoal === 'number' ? parsed.dailyGoal : 2,
       theme: parsed.theme === 'dark' ? 'dark' : 'light',
+      recoveryEvents: Array.isArray(parsed.recoveryEvents) ? parsed.recoveryEvents : [],
     };
   } catch {
     return defaults;
   }
 }
 
-const NAV_ITEMS: Array<{ key: TabKey; label: string; icon: typeof Compass }> = [
-  { key: 'practice', label: 'Practice', icon: Compass },
-  { key: 'assess', label: 'Assess', icon: ClipboardCheck },
+const PRIMARY_NAV_ITEMS: Array<{ key: 'learn' | 'shield' | 'me'; label: string; icon: typeof Compass }> = [
+  { key: 'learn', label: 'Learn', icon: Compass },
   { key: 'shield', label: 'Shield', icon: ShieldBan },
-  { key: 'habits', label: 'Habits', icon: BookOpenCheck },
-  { key: 'progress', label: 'Dashboard', icon: BarChart3 },
+  { key: 'me', label: 'Me', icon: UserIcon },
 ];
 
 export default function App() {
   const [state, setState] = useState<AppState>(() => loadInitialState());
   const [activeTab, setActiveTab] = useState<TabKey>(() => loadInitialTab());
-  const [practiceDomainFilter, setPracticeDomainFilter] = useState<'All' | ThinkingDomain>('All');
   const [activeExercise, setActiveExercise] = useState<Exercise | null>(null);
   const [settingsOpen, setSettingsOpen] = useState<boolean>(false);
+  const [privacyOpen, setPrivacyOpen] = useState<boolean>(false);
   const [blockedModalEvent, setBlockedModalEvent] = useState<ShieldEvent | null>(null);
+  const [recoveryModal, setRecoveryModal] = useState<{
+    open: boolean;
+    mode: 'pass' | 'self_report';
+    siteOrTask: string;
+  }>({ open: false, mode: 'self_report', siteOrTask: 'AI chat' });
   const [remainingSeconds, setRemainingSeconds] = useState<number>(0);
   const [xpToast, setXpToast] = useState<XpToastData | null>(null);
 
@@ -213,6 +241,51 @@ export default function App() {
   const [authLoading, setAuthLoading] = useState<boolean>(false);
   const [syncError, setSyncError] = useState<string | null>(null);
   const [cloudSessionIds, setCloudSessionIds] = useState<Set<string>>(new Set());
+  const [localDayKey, setLocalDayKey] = useState<string>(() => toLocalDateKey(new Date()));
+
+  // Reset daily counters smoothly if the user keeps the tab open past midnight
+  useEffect(() => {
+    const checkDayRollover = () => {
+      const currentKey = toLocalDateKey(new Date());
+      setLocalDayKey((prevKey) => {
+        if (prevKey === currentKey) return prevKey;
+        setState((prev) => ({
+          ...prev,
+          shield:
+            prev.shield.lastResetDate !== currentKey
+              ? {
+                  ...prev.shield,
+                  lastResetDate: currentKey,
+                  apps: prev.shield.apps.map((a) => ({
+                    ...a,
+                    usedMinutesToday: 0,
+                    blockedAttemptsToday: 0,
+                  })),
+                }
+              : prev.shield,
+          gamification:
+            prev.gamification.lastXpDate !== currentKey
+              ? {
+                  ...prev.gamification,
+                  lastXpDate: currentKey,
+                  xpEarnedToday: 0,
+                  aiBlockedResistedToday: 0,
+                  questsClaimedIds: [],
+                  hearts: prev.gamification.maxHearts,
+                }
+              : prev.gamification,
+        }));
+        return currentKey;
+      });
+    };
+
+    const id = window.setInterval(checkDayRollover, 60_000);
+    window.addEventListener('visibilitychange', checkDayRollover);
+    return () => {
+      window.clearInterval(id);
+      window.removeEventListener('visibilitychange', checkDayRollover);
+    };
+  }, []);
 
   // Auto-dismiss celebratory XP toast
   useEffect(() => {
@@ -258,7 +331,7 @@ export default function App() {
     setXpToast({ id: Date.now() + Math.random(), amount, reason });
   };
 
-  // Persist locally for offline-first Android UX
+  // Persist locally for offline-first web UX
   useEffect(() => {
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -306,21 +379,53 @@ export default function App() {
 
   const shieldActive = remainingSeconds > 0 || state.shield.strictFocusActive;
 
+  // Custom-blocked domains come strictly from explicit Custom entries; default unblocked apps become exact-host exceptions
   const blockedDomains = useMemo(
-    () => state.shield.apps.filter((a) => a.blocked).map((a) => a.domain),
+    () => state.shield.apps.filter((a) => a.category === 'Custom' && a.blocked).map((a) => a.domain),
     [state.shield.apps]
   );
 
   const unblockedDomains = useMemo(
-    () => state.shield.apps.filter((a) => !a.blocked).map((a) => a.domain),
+    () => state.shield.apps.filter((a) => a.category !== 'Custom' && !a.blocked).map((a) => a.domain),
     [state.shield.apps]
   );
 
-  const { extensionStatus, setBlockerEnabled, setStrictMode, reconnect: reconnectExtension } = useExtensionBridge(
-    blockedDomains,
-    unblockedDomains,
-    shieldActive
-  );
+  const handlePopupSitesReceived = (hosts: string[]) => {
+    setState((prev) => {
+      const existing = new Set(prev.shield.apps.map((a) => a.domain.toLowerCase()));
+      const additions = hosts
+        .map((h) => h.trim().toLowerCase())
+        .filter((h) => h && !existing.has(h));
+      if (additions.length === 0) return prev;
+      return {
+        ...prev,
+        shield: {
+          ...prev.shield,
+          apps: [
+            ...additions.map((domain, idx) => ({
+              id: `ai-ext-${Date.now()}-${idx}`,
+              name: domain,
+              domain,
+              category: 'Custom' as const,
+              blocked: true,
+              dailyLimitMinutes: 0,
+              usedMinutesToday: 0,
+              blockedAttemptsToday: 0,
+            })),
+            ...prev.shield.apps,
+          ],
+        },
+      };
+    });
+  };
+
+  const {
+    extensionStatus,
+    setBlockerEnabled,
+    setStrictMode,
+    removePopupHost,
+    reconnect: reconnectExtension,
+  } = useExtensionBridge(blockedDomains, unblockedDomains, shieldActive, handlePopupSitesReceived);
 
   const blockedCountToday =
     state.shield.apps.reduce((sum, a) => sum + a.blockedAttemptsToday, 0) +
@@ -328,6 +433,10 @@ export default function App() {
 
   // Firebase Auth readiness gate
   useEffect(() => {
+    if (!auth) {
+      setAuthReady(true);
+      return;
+    }
     const unsub = onAuthStateChanged(auth, (currentUser) => {
       setUser(currentUser);
       setAuthReady(true);
@@ -356,30 +465,41 @@ export default function App() {
         const cloud = await fetchCloudState(uid);
         if (cancelled) return;
         const cSessions = cloud.sessions ?? [];
-        setCloudSessionIds(new Set(cSessions.map((s) => s.id)));
-        if (
-          cSessions.length > 0 ||
-          (cloud.customExercises?.length ?? 0) > 0 ||
-          (cloud.habitRecords?.length ?? 0) > 0
-        ) {
-          setState((prev) => ({
-            ...prev,
-            dailyGoal: settings.dailyGoal,
-            theme: settings.theme,
-            sessions: mergeById(cSessions, prev.usingSampleData ? [] : prev.sessions),
-            customExercises: mergeById(cloud.customExercises ?? [], prev.customExercises),
-            customLabs: mergeById(cloud.customLabs ?? [], prev.customLabs),
-            habitRecords: mergeHabits(cloud.habitRecords ?? [], prev.habitRecords),
-            evaluatorRecords: mergeById(cloud.evaluatorRecords ?? [], prev.evaluatorRecords),
-            usingSampleData: false,
-          }));
-        } else {
-          setState((prev) => ({
-            ...prev,
-            dailyGoal: settings.dailyGoal,
-            theme: settings.theme,
-          }));
+        const cSessionIds = new Set(cSessions.map((s) => s.id));
+        const localSessionsToSync = (state.usingSampleData ? [] : state.sessions).filter(
+          (s) => !s.id.startsWith('sample-') && !cSessionIds.has(s.id)
+        );
+        const cExerciseIds = new Set((cloud.customExercises ?? []).map((e) => e.id));
+        const localExercisesToSync = state.customExercises.filter((e) => !cExerciseIds.has(e.id));
+        const cLabIds = new Set((cloud.customLabs ?? []).map((l) => l.id));
+        const localLabsToSync = state.customLabs.filter((l) => !cLabIds.has(l.id));
+        const cHabitIds = new Set((cloud.habitRecords ?? []).map((h) => h.scenarioId));
+        const localHabitsToSync = state.habitRecords.filter((h) => !cHabitIds.has(h.scenarioId));
+        const cEvalIds = new Set((cloud.evaluatorRecords ?? []).map((r) => r.id));
+        const localEvalsToSync = state.evaluatorRecords.filter((r) => !cEvalIds.has(r.id));
+
+        for (const s of localSessionsToSync) {
+          await saveCloudSession(uid, s);
+          cSessionIds.add(s.id);
         }
+        for (const e of localExercisesToSync) await saveCloudExercise(uid, e);
+        for (const l of localLabsToSync) await saveCloudLab(uid, l);
+        for (const h of localHabitsToSync) await saveCloudHabitRecord(uid, h);
+        for (const r of localEvalsToSync) await saveCloudEvaluatorRecord(uid, r);
+
+        if (cancelled) return;
+        setCloudSessionIds(cSessionIds);
+        setState((prev) => ({
+          ...prev,
+          dailyGoal: settings.dailyGoal,
+          theme: settings.theme,
+          sessions: mergeById(cSessions, prev.usingSampleData ? [] : prev.sessions),
+          customExercises: mergeById(cloud.customExercises ?? [], prev.customExercises),
+          customLabs: mergeById(cloud.customLabs ?? [], prev.customLabs),
+          habitRecords: mergeHabits(cloud.habitRecords ?? [], prev.habitRecords),
+          evaluatorRecords: mergeById(cloud.evaluatorRecords ?? [], prev.evaluatorRecords),
+          usingSampleData: cSessions.length > 0 ? false : prev.usingSampleData,
+        }));
       } catch (err) {
         if (!cancelled) {
           setSyncError(
@@ -416,46 +536,14 @@ export default function App() {
     [state.sessions]
   );
 
-  const streakDays = useMemo(() => computeStreakDays(state.sessions), [state.sessions]);
+  const aiStreak = useMemo(
+    () => computeAiFreeStreak(state.sessions, state.recoveryEvents ?? []),
+    [state.sessions, state.recoveryEvents, localDayKey]
+  );
 
   const rank = useMemo(
     () => computeRankFromXp(state.gamification.xp),
     [state.gamification.xp]
-  );
-
-  const dailyQuests = useMemo(
-    () =>
-      buildDailyQuests({
-        sessions: state.sessions,
-        habitRecords: state.habitRecords,
-        aiBlockedResistedToday: state.gamification.aiBlockedResistedToday,
-        xpEarnedToday: state.gamification.xpEarnedToday,
-        dailyXpGoal: state.gamification.dailyXpGoal,
-      }),
-    [
-      state.sessions,
-      state.habitRecords,
-      state.gamification.aiBlockedResistedToday,
-      state.gamification.xpEarnedToday,
-      state.gamification.dailyXpGoal,
-    ]
-  );
-
-  const isSignedIn = Boolean(user || state.localAccount);
-  const displayName =
-    user?.displayName?.split(' ')[0] ||
-    state.localAccount?.name?.split(' ')[0] ||
-    'Thinker';
-
-  const adaptivePlan = useMemo(
-    () =>
-      buildAdaptiveTrainingPlan({
-        exercises: allExercises,
-        sessions: state.sessions,
-        latestCognitive: state.cognitiveAssessments[0],
-        latestDependency: state.dependencyAssessments[0],
-      }),
-    [allExercises, state.sessions, state.cognitiveAssessments, state.dependencyAssessments]
   );
 
   const formatRemainingLabel = (sec: number): string | null => {
@@ -473,6 +561,7 @@ export default function App() {
       reason,
       timestamp: new Date().toISOString(),
     };
+    const alreadyRewarded = state.gamification.aiBlockedResistedToday >= 3;
     setState((prev) => ({
       ...prev,
       shield: {
@@ -486,7 +575,18 @@ export default function App() {
       },
     }));
     setBlockedModalEvent(ev);
-    awardXp(10, 'Paused AI temptation', { resistedAi: true });
+    if (!alreadyRewarded) {
+      awardXp(10, 'Paused AI temptation', { resistedAi: true });
+    } else {
+      // Still increment resisted counter without granting extra farmable XP
+      setState((prev) => ({
+        ...prev,
+        gamification: {
+          ...prev.gamification,
+          aiBlockedResistedToday: prev.gamification.aiBlockedResistedToday + 1,
+        },
+      }));
+    }
   };
 
   const handleStartFocus = (minutes: number) => {
@@ -504,16 +604,28 @@ export default function App() {
     awardXp(20, 'Focus Shield activated');
   };
 
-  const handleEndFocusEarly = () => {
+  const handleEndFocusEarly = (reason: string) => {
+    const trimmed = reason.trim().slice(0, 280);
     setState((prev) => ({
       ...prev,
       shield: {
         ...prev.shield,
         strictFocusActive: false,
         focusEndsAt: null,
+        unlockReasons: trimmed
+          ? [
+              { id: `unl-${Date.now()}`, reason: trimmed, timestamp: new Date().toISOString() },
+              ...(prev.shield.unlockReasons ?? []),
+            ].slice(0, 20)
+          : prev.shield.unlockReasons ?? [],
+      },
+      gamification: {
+        ...prev.gamification,
+        hearts: Math.max(0, prev.gamification.hearts - 1),
       },
     }));
     setRemainingSeconds(0);
+    setXpToast({ id: Date.now() + Math.random(), amount: 0, reason: 'Unlocked early · -1 heart' });
   };
 
   const handleToggleAppBlock = (appId: string) => {
@@ -545,18 +657,26 @@ export default function App() {
   };
 
   const handleLogAppUsage = (appId: string, minutesDelta: number) => {
-    const target = state.shield.apps.find((a) => a.id === appId);
-    if (!target) return;
-    const nextUsed = target.usedMinutesToday + minutesDelta;
-    setState((prev) => ({
-      ...prev,
-      shield: {
-        ...prev.shield,
-        apps: prev.shield.apps.map((a) => (a.id === appId ? { ...a, usedMinutesToday: nextUsed } : a)),
-      },
-    }));
-    if (target.dailyLimitMinutes > 0 && nextUsed >= target.dailyLimitMinutes) {
-      recordBlockedEvent(target.name, 'Daily Limit Reached', target.id);
+    let blockedInfo: { name: string; id: string } | null = null;
+    setState((prev) => {
+      const nextApps = prev.shield.apps.map((a) => {
+        if (a.id !== appId) return a;
+        const nextUsed = a.usedMinutesToday + minutesDelta;
+        if (a.dailyLimitMinutes > 0 && nextUsed >= a.dailyLimitMinutes) {
+          blockedInfo = { name: a.name, id: a.id };
+        }
+        return { ...a, usedMinutesToday: nextUsed };
+      });
+      return {
+        ...prev,
+        shield: {
+          ...prev.shield,
+          apps: nextApps,
+        },
+      };
+    });
+    if (blockedInfo) {
+      recordBlockedEvent((blockedInfo as { name: string; id: string }).name, 'Daily Limit Reached', (blockedInfo as { name: string; id: string }).id);
     }
   };
 
@@ -579,6 +699,24 @@ export default function App() {
   };
 
   const handleAddCustomApp = (name: string, domain: string, limitMinutes: number) => {
+    const cleanDomain = domain.trim().toLowerCase();
+    const existingApp = state.shield.apps.find((a) => a.domain.toLowerCase() === cleanDomain);
+    if (existingApp) {
+      // Explicit custom block always wins over a previously unblocked default entry
+      setState((prev) => ({
+        ...prev,
+        shield: {
+          ...prev.shield,
+          apps: prev.shield.apps.map((a) =>
+            a.id === existingApp.id
+              ? { ...a, category: 'Custom', blocked: limitMinutes === 0, dailyLimitMinutes: limitMinutes }
+              : a
+          ),
+        },
+      }));
+      return;
+    }
+    const customCount = state.shield.apps.filter((a) => a.category === 'Custom').length;
     setState((prev) => ({
       ...prev,
       shield: {
@@ -587,7 +725,7 @@ export default function App() {
           {
             id: `ai-custom-${Date.now()}`,
             name,
-            domain,
+            domain: cleanDomain,
             category: 'Custom',
             blocked: limitMinutes === 0,
             dailyLimitMinutes: limitMinutes,
@@ -598,10 +736,13 @@ export default function App() {
         ],
       },
     }));
-    awardXp(10, 'AI app blocked');
+    if (customCount < 2) {
+      awardXp(10, 'Custom block added');
+    }
   };
 
   const handleRemoveApp = (appId: string) => {
+    const removed = state.shield.apps.find((a) => a.id === appId);
     setState((prev) => ({
       ...prev,
       shield: {
@@ -609,6 +750,9 @@ export default function App() {
         apps: prev.shield.apps.filter((a) => a.id !== appId),
       },
     }));
+    if (removed?.domain) {
+      removePopupHost(removed.domain);
+    }
   };
 
   const handleUpdateDailyCap = (minutes: number) => {
@@ -658,6 +802,10 @@ export default function App() {
 
   // Auth & data handlers
   const handleSignIn = async () => {
+    if (!auth) {
+      setSyncError('Cloud backup requires VITE_FIREBASE_* values in your .env file.');
+      return;
+    }
     setAuthLoading(true);
     setSyncError(null);
     try {
@@ -669,65 +817,102 @@ export default function App() {
     }
   };
 
-  const handleLocalSignIn = (payload: {
-    name: string;
-    email: string;
-    educationLevel: EducationLevel;
-  }) => {
-    const isNew = !state.localAccount;
-    const account: LocalAccount = {
-      id: state.localAccount?.id ?? `local-${Date.now()}`,
-      name: payload.name,
-      email: payload.email,
-      educationLevel: payload.educationLevel,
-      signedInAt: new Date().toISOString(),
+  const handleCompleteRecovery = (payload: {
+    activity: string;
+    triedFirst: string;
+    reason: RecoveryReason;
+    source: 'pass' | 'self_report';
+  }): { freezeUsed: boolean; newStreak: number } => {
+    const preview = previewRecoveryStreakImpact(state.sessions, state.recoveryEvents ?? []);
+    const event: RecoveryEvent = {
+      id: `rec-${Date.now()}`,
+      timestamp: new Date().toISOString(),
+      source: payload.source,
+      siteOrTask: recoveryModal.siteOrTask,
+      activity: payload.activity,
+      triedFirst: payload.triedFirst,
+      reason: payload.reason,
+      freezeUsed: preview.freezeWillBeUsed,
     };
-    setState((prev) => ({
-      ...prev,
-      localAccount: account,
-      profile: {
-        ...prev.profile,
-        educationLevel: payload.educationLevel,
-      },
-    }));
-    setSyncError(null);
-    if (isNew) {
-      awardXp(25, 'Welcome bonus!');
-    }
-  };
 
-  const handleTryDemo = () => {
-    const demoAccount: LocalAccount = {
-      id: 'demo-student',
-      name: 'Demo Student',
-      email: '',
-      educationLevel: 'High School',
-      signedInAt: new Date().toISOString(),
-    };
-    const todayKey = toLocalDateKey(new Date());
+    if (payload.source === 'pass' && shieldActive) {
+      handleEndFocusEarly(payload.triedFirst || payload.activity);
+    }
+
     setState((prev) => ({
       ...prev,
-      localAccount: demoAccount,
-      sessions: buildSampleHistory(),
-      usingSampleData: true,
+      recoveryEvents: [event, ...(prev.recoveryEvents ?? [])].slice(0, 60),
       gamification: {
         ...prev.gamification,
-        xp: Math.max(prev.gamification.xp, 280),
-        xpEarnedToday: Math.max(prev.gamification.xpEarnedToday, 65),
-        lastXpDate: todayKey,
-        hearts: 4,
+        hearts:
+          payload.source === 'pass' && shieldActive
+            ? prev.gamification.hearts // handleEndFocusEarly already deducts 1 heart
+            : Math.max(0, prev.gamification.hearts - 1),
       },
     }));
-    setSyncError(null);
-    setActiveTab('practice');
-    setXpToast({ id: Date.now(), amount: 0, reason: 'Sample demo loaded' });
+
+    setXpToast({
+      id: Date.now() + Math.random(),
+      amount: 0,
+      reason: preview.freezeWillBeUsed ? 'Streak freeze saved your streak! · -1 heart' : 'Logged · -1 heart',
+    });
+
+    return { freezeUsed: preview.freezeWillBeUsed, newStreak: preview.streakAfter };
+  };
+
+  const handleStartTwoMinuteRedo = (activity: string) => {
+    setRecoveryModal((prev) => ({ ...prev, open: false }));
+    const template = STARTER_EXERCISES[0];
+    const redoExercise: Exercise = {
+      id: `redo-${Date.now()}`,
+      title: activity && activity !== 'AI chat' ? `2-Min Redo: ${activity}` : '2-Minute Solo Redo',
+      domain: template?.domain ?? 'Problem Solving',
+      prompt:
+        activity && activity !== 'AI chat' && activity !== 'Focus Shield Lock'
+          ? `Close AI and write your own 2-minute explanation or next step for "${activity}". Explain the main idea in your own words.`
+          : 'Without looking at AI, summarize the core idea and write your own first step from memory.',
+      thinkingGoal: 'Rebuild ownership of the idea in 2 focused minutes.',
+      soloTargetWords: 20,
+      estimatedMinutes: 2,
+      recallPrompt: 'Write 1 sentence you can remember tomorrow without AI.',
+      difficulty: 'Foundational',
+      twoMinuteRedo: true,
+    };
+    setActiveTab('learn');
+    setActiveExercise(redoExercise);
+  };
+
+  const buildSampleRecoveryEvents = (): RecoveryEvent[] => {
+    const now = Date.now();
+    return [
+      {
+        id: 'sample-rec-1',
+        timestamp: new Date(now - 5 * 86400000).toISOString(),
+        source: 'pass',
+        siteOrTask: 'chatgpt.com',
+        activity: 'AP Bio cellular respiration',
+        triedFirst: 'Outlined glycolysis and the citric acid cycle before checking.',
+        reason: 'stuck',
+        freezeUsed: false,
+      },
+      {
+        id: 'sample-rec-2',
+        timestamp: new Date(now - 4 * 86400000).toISOString(),
+        source: 'self_report',
+        siteOrTask: 'AI chat',
+        activity: 'History thesis draft',
+        triedFirst: 'Listed two primary sources first.',
+        reason: 'rushed',
+        freezeUsed: false,
+      },
+    ];
   };
 
   const handleSignOut = async () => {
     setSyncError(null);
     setSettingsOpen(false);
-    setState((prev) => ({ ...prev, localAccount: null }));
-    if (auth.currentUser) {
+    setState((prev) => ({ ...prev, localAccount: createGuestAccount(prev.profile.educationLevel) }));
+    if (auth?.currentUser) {
       await signOut(auth);
     }
   };
@@ -856,11 +1041,21 @@ export default function App() {
   };
 
   const handleLoadSampleData = () => {
+    const todayKey = toLocalDateKey(new Date());
     setState((prev) => ({
       ...prev,
       sessions: buildSampleHistory(),
+      recoveryEvents: buildSampleRecoveryEvents(),
       usingSampleData: true,
+      gamification: {
+        ...prev.gamification,
+        xp: Math.max(prev.gamification.xp, 280),
+        xpEarnedToday: Math.max(prev.gamification.xpEarnedToday, 50),
+        lastXpDate: todayKey,
+        hearts: 4,
+      },
     }));
+    setXpToast({ id: Date.now(), amount: 0, reason: 'Sample data loaded' });
   };
 
   const handleResetAll = () => {
@@ -904,8 +1099,8 @@ export default function App() {
 
   useEffect(() => {
     const onHashChange = () => {
-      const hash = window.location.hash.replace(/^#/, '').trim() as TabKey;
-      if (VALID_TABS.includes(hash)) {
+      const hash = normalizeLegacyTab(window.location.hash.replace(/^#/, '').trim());
+      if (hash) {
         setActiveTab(hash);
       }
     };
@@ -913,78 +1108,55 @@ export default function App() {
     return () => window.removeEventListener('hashchange', onHashChange);
   }, []);
 
-  const switchTab = (tab: TabKey, domain?: ThinkingDomain) => {
+  const switchTab = (tab: TabKey) => {
     setActiveExercise(null);
-    if (domain) {
-      setPracticeDomainFilter(domain);
-    } else if (tab === 'practice') {
-      setPracticeDomainFilter('All');
-    }
     setActiveTab(tab);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  if (!authReady && !state.localAccount) {
-    return (
-      <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-[#F7F9FB] text-slate-700 dark:bg-[#0D151E] dark:text-slate-200">
-        <div className="flex h-12 w-12 items-center justify-center rounded-2xl border-b-4 border-[#46A302] bg-[#58CC02] text-white">
-          <ShieldCheck className="h-6 w-6" aria-hidden="true" />
-        </div>
-        <p className="font-display text-sm font-extrabold">Loading ThinkFirst...</p>
-      </div>
-    );
-  }
-
-  if (!isSignedIn) {
-    return (
-      <>
-        <SignInPage
-          authLoading={authLoading}
-          authError={syncError}
-          onGoogleSignIn={handleSignIn}
-          onLocalSignIn={handleLocalSignIn}
-          onTryDemo={handleTryDemo}
-        />
-        <OfflineBanner />
-        <XpToast toast={xpToast} />
-      </>
-    );
-  }
-
   return (
     <div className="min-h-screen bg-[#F7F9FB] text-[#0F172A] dark:bg-[#0D151E] dark:text-[#F1F5F9]">
-      {/* Mobile Compact Top App Bar (56px sticky) with Gamified HUD */}
+      {/* Mobile Compact Top App Bar (56px sticky) with HUD */}
       <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-2 border-b-2 border-slate-200/80 bg-white/95 px-3 backdrop-blur-md lg:hidden pt-safe dark:border-slate-800 dark:bg-[#0D151E]/95">
         <button
           type="button"
-          onClick={() => switchTab('practice')}
+          onClick={() => switchTab('learn')}
           className="flex items-center gap-2 font-display text-lg font-black tracking-tight text-slate-900 whitespace-nowrap shrink-0 dark:text-white"
         >
-          <span className="flex h-7 w-7 items-center justify-center rounded-lg border-b-2 border-[#46A302] bg-[#58CC02] text-white">
+          <span className="flex h-7 w-7 items-center justify-center rounded-lg border-b-2 border-[#115E59] bg-teal-700 text-white">
             <ShieldCheck className="h-4 w-4" aria-hidden="true" />
           </span>
           <span>ThinkFirst</span>
         </button>
         <div className="flex items-center gap-1.5">
           <span
-            className="flex items-center gap-1 rounded-xl px-1.5 py-1 font-mono text-xs font-extrabold text-[#FF9600]"
-            title="Daily streak"
+            className="flex items-center gap-1 rounded-xl px-1.5 py-1 font-mono text-xs font-extrabold text-amber-600 dark:text-amber-400"
+            title="AI-free streak"
           >
-            <Flame className="h-4 w-4 fill-[#FF9600]/20" aria-hidden="true" />
-            <span>{streakDays}</span>
+            <Flame className="h-4 w-4" aria-hidden="true" />
+            <span>{aiStreak.currentStreak}</span>
           </span>
+          {aiStreak.freezesRemaining > 0 && (
+            <span
+              className="flex items-center gap-0.5 rounded-xl px-1 py-1 font-mono text-xs font-extrabold text-teal-700 dark:text-teal-300"
+              title="Streak freezes"
+            >
+              <Snowflake className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{aiStreak.freezesRemaining}</span>
+            </span>
+          )}
           <span
-            className="flex items-center gap-1 rounded-xl px-1.5 py-1 font-mono text-xs font-extrabold text-[#D9A400] dark:text-[#FFC800]"
+            className="flex items-center gap-1 rounded-xl px-1.5 py-1 font-mono text-xs font-extrabold text-teal-700 dark:text-teal-300"
             title="Total XP"
           >
-            <Zap className="h-4 w-4 fill-[#FFC800]/30" aria-hidden="true" />
+            <Zap className="h-4 w-4" aria-hidden="true" />
             <span>{state.gamification.xp}</span>
           </span>
           <span
-            className="flex items-center gap-1 rounded-xl px-1.5 py-1 font-mono text-xs font-extrabold text-[#FF4B4B]"
-            title="Focus hearts"
+            className="flex items-center gap-1 rounded-xl px-1.5 py-1 font-mono text-xs font-extrabold text-rose-600 dark:text-rose-400"
+            title="Hearts"
           >
-            <Heart className="h-4 w-4 fill-[#FF4B4B]/20" aria-hidden="true" />
+            <Heart className="h-4 w-4" aria-hidden="true" />
             <span>{state.gamification.hearts}</span>
           </span>
           {shieldActive && (
@@ -1013,10 +1185,10 @@ export default function App() {
           <div className="space-y-6">
             <button
               type="button"
-              onClick={() => switchTab('practice')}
+              onClick={() => switchTab('learn')}
               className="flex items-center gap-2.5 px-2 text-left font-display text-2xl font-black tracking-tight text-slate-900 whitespace-nowrap dark:text-white"
             >
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl border-b-[3px] border-[#46A302] bg-[#58CC02] text-white">
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl border-b-[3px] border-[#115E59] bg-teal-700 text-white">
                 <ShieldCheck className="h-5 w-5" aria-hidden="true" />
               </span>
               <span>ThinkFirst</span>
@@ -1026,19 +1198,19 @@ export default function App() {
             <div className="rounded-2xl border-2 border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-[#16222F]">
               <div className="grid grid-cols-3 gap-1 text-center">
                 <div>
-                  <Flame className="mx-auto h-4 w-4 text-[#FF9600]" aria-hidden="true" />
+                  <Flame className="mx-auto h-4 w-4 text-amber-500" aria-hidden="true" />
                   <p className="mt-0.5 font-mono text-xs font-black text-slate-900 dark:text-white">
-                    {streakDays}d
+                    {aiStreak.currentStreak}d
                   </p>
                 </div>
                 <div>
-                  <Zap className="mx-auto h-4 w-4 text-[#D9A400] dark:text-[#FFC800]" aria-hidden="true" />
+                  <Zap className="mx-auto h-4 w-4 text-teal-700 dark:text-teal-400" aria-hidden="true" />
                   <p className="mt-0.5 font-mono text-xs font-black text-slate-900 dark:text-white">
                     {state.gamification.xp}
                   </p>
                 </div>
                 <div>
-                  <Heart className="mx-auto h-4 w-4 text-[#FF4B4B]" aria-hidden="true" />
+                  <Heart className="mx-auto h-4 w-4 text-rose-600 dark:text-rose-400" aria-hidden="true" />
                   <p className="mt-0.5 font-mono text-xs font-black text-slate-900 dark:text-white">
                     {state.gamification.hearts}/{state.gamification.maxHearts}
                   </p>
@@ -1046,30 +1218,33 @@ export default function App() {
               </div>
               <div className="mt-2.5">
                 <div className="flex items-center justify-between text-[10px] font-extrabold uppercase tracking-wide text-slate-500 dark:text-slate-400">
-                  <span>Lv {rank.level} · {rank.title}</span>
-                  <span className="font-mono">{rank.progressPct}%</span>
+                  <span>Brain Power Lv {rank.level}</span>
+                  <span className="font-mono">{aiStreak.freezesRemaining}/{aiStreak.maxFreezes} freezes</span>
                 </div>
                 <div className="mt-1 h-2 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700">
                   <div
-                    className="h-full rounded-full bg-[#58CC02] transition-all duration-300"
-                    style={{ width: `${rank.progressPct}%` }}
+                    className="h-full rounded-full bg-teal-700 transition-all duration-300 dark:bg-teal-500"
+                    style={{ width: `${Math.max(5, rank.progressPct)}%` }}
                   />
                 </div>
               </div>
             </div>
 
             <nav className="space-y-1.5" aria-label="Main navigation">
-              {NAV_ITEMS.map((item) => {
+              {PRIMARY_NAV_ITEMS.map((item) => {
                 const Icon = item.icon;
-                const active = activeTab === item.key && !activeExercise;
+                const active =
+                  (activeTab === item.key || (item.key === 'me' && (activeTab === 'assess' || activeTab === 'habits'))) &&
+                  !activeExercise;
                 return (
                   <button
                     key={item.key}
                     type="button"
+                    aria-current={active ? 'page' : undefined}
                     onClick={() => switchTab(item.key)}
                     className={`flex min-h-[46px] w-full items-center justify-between gap-3 rounded-2xl border-2 px-3.5 py-2 text-sm font-extrabold uppercase tracking-wide transition-colors whitespace-nowrap ${
                       active
-                        ? 'border-[#1CB0F6] bg-[#E8F7FE] text-[#0E7490] dark:border-[#1CB0F6] dark:bg-sky-950/60 dark:text-sky-200'
+                        ? 'border-teal-600 bg-teal-50 text-teal-800 dark:border-teal-500 dark:bg-teal-950/50 dark:text-teal-200'
                         : 'border-transparent text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800/70 dark:hover:text-white'
                     }`}
                   >
@@ -1126,32 +1301,26 @@ export default function App() {
             <ExerciseWorkspace
               exercise={activeExercise}
               autonomyLevel={autonomyLevel}
+              hearts={state.gamification.hearts}
+              maxHearts={state.gamification.maxHearts}
               shieldActive={shieldActive}
               onBlockedAttempt={(name) => recordBlockedEvent(name, 'Focus Shield Active')}
               onBack={() => setActiveExercise(null)}
+              onOpenDashboard={() => switchTab('me')}
               onSaveSession={handleSaveSession}
             />
-          ) : activeTab === 'practice' ? (
+          ) : activeTab === 'learn' ? (
             <PracticeView
               exercises={allExercises}
               sessions={state.sessions}
-              dailyGoal={state.dailyGoal}
-              autonomyLevel={autonomyLevel}
-              adaptivePlan={adaptivePlan}
-              hasAssessments={state.cognitiveAssessments.length > 0 || state.dependencyAssessments.length > 0}
-              userName={displayName}
+              streakInfo={aiStreak}
+              hearts={state.gamification.hearts}
+              maxHearts={state.gamification.maxHearts}
               xp={state.gamification.xp}
-              xpEarnedToday={state.gamification.xpEarnedToday}
-              dailyXpGoal={state.gamification.dailyXpGoal}
               rank={rank}
-              dailyQuests={dailyQuests}
-              initialDomain={practiceDomainFilter}
-              shieldActive={shieldActive}
-              onBlockedAttempt={(name) => recordBlockedEvent(name, 'Focus Shield Active')}
+              usingSampleData={state.usingSampleData}
+              onLoadSampleData={handleLoadSampleData}
               onStartExercise={setActiveExercise}
-              onAddPersonalizedExercise={handleAddExercise}
-              onOpenSettings={() => setSettingsOpen(true)}
-              onOpenAssessments={() => switchTab('assess')}
             />
           ) : activeTab === 'assess' ? (
             <AssessmentsView
@@ -1163,8 +1332,8 @@ export default function App() {
               onSaveProfile={handleSaveProfile}
               onSaveCognitive={handleSaveCognitive}
               onSaveDependency={handleSaveDependency}
-              onGoToPractice={() => switchTab('practice')}
-              onGoToDashboard={() => switchTab('progress')}
+              onGoToPractice={() => switchTab('learn')}
+              onGoToDashboard={() => switchTab('me')}
             />
           ) : activeTab === 'shield' ? (
             <ShieldView
@@ -1210,6 +1379,9 @@ export default function App() {
               onSetExtBlocker={setBlockerEnabled}
               onSetExtStrict={setStrictMode}
               onReconnectExt={reconnectExtension}
+              onRequestRecovery={(mode, siteOrTask) =>
+                setRecoveryModal({ open: true, mode, siteOrTask })
+              }
             />
           ) : activeTab === 'habits' ? (
             <HabitsView
@@ -1227,35 +1399,44 @@ export default function App() {
           ) : (
             <ProgressView
               sessions={state.sessions}
+              recoveryEvents={state.recoveryEvents ?? []}
+              streakInfo={aiStreak}
               habitRecords={state.habitRecords}
               evaluatorRecords={state.evaluatorRecords}
               cognitiveAssessments={state.cognitiveAssessments}
               dependencyAssessments={state.dependencyAssessments}
               autonomyLevel={autonomyLevel}
               blockedAttemptsToday={blockedCountToday}
-              protectedMinutesTotal={state.shield.protectedMinutesTotal}
               usingSampleData={state.usingSampleData}
               onLoadSampleData={handleLoadSampleData}
-              onStartPractice={(domain) => switchTab('practice', domain)}
-              onOpenShield={() => switchTab('shield')}
+              onLogAiUsed={() =>
+                setRecoveryModal({ open: true, mode: 'self_report', siteOrTask: 'AI chat' })
+              }
+              onStartPractice={() => switchTab('learn')}
               onOpenAssessments={() => switchTab('assess')}
+              onOpenHabits={() => switchTab('habits')}
+              onOpenPrivacy={() => setPrivacyOpen(true)}
+              onOpenSettings={() => setSettingsOpen(true)}
             />
           )}
         </main>
       </div>
 
-      {/* Android-Style Fixed Bottom Navigation Bar (64px, 5 tabs) */}
+      {/* Mobile Fixed Bottom Navigation Bar (3 tabs: Learn, Shield, Me) */}
       <nav
         aria-label="Mobile navigation"
-        className="fixed bottom-0 left-0 right-0 z-40 grid h-16 grid-cols-5 items-center border-t border-slate-200 bg-white/95 backdrop-blur-md pb-safe lg:hidden dark:border-slate-800 dark:bg-[#10161D]/95"
+        className="print:hidden fixed bottom-0 left-0 right-0 z-40 grid h-16 grid-cols-3 items-center border-t border-slate-200 bg-white/95 backdrop-blur-md pb-safe lg:hidden dark:border-slate-800 dark:bg-[#10161D]/95"
       >
-        {NAV_ITEMS.map((item) => {
+        {PRIMARY_NAV_ITEMS.map((item) => {
           const Icon = item.icon;
-          const active = activeTab === item.key && !activeExercise;
+          const active =
+            (activeTab === item.key || (item.key === 'me' && (activeTab === 'assess' || activeTab === 'habits'))) &&
+            !activeExercise;
           return (
             <button
               key={item.key}
               type="button"
+              aria-current={active ? 'page' : undefined}
               onClick={() => switchTab(item.key)}
               className={`flex min-h-[48px] flex-col items-center justify-center gap-0.5 transition-colors ${
                 active
@@ -1266,11 +1447,22 @@ export default function App() {
               }`}
             >
               <Icon className="h-5 w-5" strokeWidth={active ? 2.25 : 1.75} aria-hidden="true" />
-              <span className="text-[10px] font-medium tracking-tight whitespace-nowrap">{item.label}</span>
+              <span className="text-[11px] font-semibold tracking-tight whitespace-nowrap">{item.label}</span>
             </button>
           );
         })}
       </nav>
+
+      <RecoveryModal
+        open={recoveryModal.open}
+        mode={recoveryModal.mode}
+        siteOrTask={recoveryModal.siteOrTask}
+        streakBefore={aiStreak.currentStreak}
+        freezesAvailable={aiStreak.freezesRemaining}
+        onClose={() => setRecoveryModal((prev) => ({ ...prev, open: false }))}
+        onCompleteRecovery={handleCompleteRecovery}
+        onStartTwoMinuteRedo={(activity) => handleStartTwoMinuteRedo(activity)}
+      />
 
       <BlockedOverlayModal
         event={blockedModalEvent}
@@ -1279,16 +1471,19 @@ export default function App() {
         onDismiss={() => setBlockedModalEvent(null)}
         onGoPractice={() => {
           setBlockedModalEvent(null);
-          switchTab('practice');
+          switchTab('learn');
         }}
       />
 
       <OfflineBanner />
       <XpToast toast={xpToast} />
 
+      <PrivacyModal open={privacyOpen} onClose={() => setPrivacyOpen(false)} />
+
       <PWAInstallSheet
         open={settingsOpen}
         onClose={() => setSettingsOpen(false)}
+        onOpenPrivacy={() => setPrivacyOpen(true)}
         theme={state.theme}
         onToggleTheme={handleToggleTheme}
         dailyGoal={state.dailyGoal}

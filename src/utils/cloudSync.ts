@@ -48,6 +48,7 @@ export async function ensureUserSettingsDoc(
   dailyGoal: number,
   theme: 'light' | 'dark'
 ): Promise<{ dailyGoal: number; theme: 'light' | 'dark' }> {
+  if (!db) return { dailyGoal, theme };
   const path = `users/${uid}`;
   try {
     const ref = doc(db, 'users', uid);
@@ -77,6 +78,7 @@ export async function updateCloudSettings(
   uid: string,
   updates: { dailyGoal?: number; theme?: 'light' | 'dark' }
 ): Promise<void> {
+  if (!db) return;
   const path = `users/${uid}`;
   try {
     const payload: Record<string, unknown> = { updatedAt: serverTimestamp() };
@@ -94,6 +96,7 @@ export async function updateCloudSettings(
 
 export async function fetchCloudState(uid: string): Promise<Partial<AppState>> {
   const result: Partial<AppState> = {};
+  if (!db) return result;
 
   try {
     const sessionsRef = collection(db, 'users', uid, 'sessions');
@@ -222,7 +225,7 @@ export async function fetchCloudState(uid: string): Promise<Partial<AppState>> {
 }
 
 export async function saveCloudSession(uid: string, record: SessionRecord): Promise<void> {
-  if (!auth.currentUser) return;
+  if (!db || !auth?.currentUser) return;
   const sessionId = safeId(record.id);
   const path = `users/${uid}/sessions/${sessionId}`;
   try {
@@ -254,7 +257,7 @@ export async function saveCloudSession(uid: string, record: SessionRecord): Prom
 }
 
 export async function saveCloudExercise(uid: string, exercise: Exercise): Promise<void> {
-  if (!auth.currentUser) return;
+  if (!db || !auth?.currentUser) return;
   const exId = safeId(exercise.id);
   const path = `users/${uid}/customExercises/${exId}`;
   try {
@@ -280,7 +283,7 @@ export async function saveCloudExercise(uid: string, exercise: Exercise): Promis
 }
 
 export async function saveCloudLab(uid: string, lab: EvaluatorLab): Promise<void> {
-  if (!auth.currentUser) return;
+  if (!db || !auth?.currentUser) return;
   const labId = safeId(lab.id);
   const path = `users/${uid}/customLabs/${labId}`;
   try {
@@ -305,7 +308,7 @@ export async function saveCloudLab(uid: string, lab: EvaluatorLab): Promise<void
 }
 
 export async function saveCloudHabitRecord(uid: string, record: HabitQuizRecord): Promise<void> {
-  if (!auth.currentUser) return;
+  if (!db || !auth?.currentUser) return;
   const scenId = safeId(record.scenarioId);
   const path = `users/${uid}/habitRecords/${scenId}`;
   try {
@@ -323,7 +326,7 @@ export async function saveCloudHabitRecord(uid: string, record: HabitQuizRecord)
 }
 
 export async function saveCloudEvaluatorRecord(uid: string, record: EvaluatorRecord): Promise<void> {
-  if (!auth.currentUser) return;
+  if (!db || !auth?.currentUser) return;
   const recId = safeId(record.id);
   const path = `users/${uid}/evaluatorRecords/${recId}`;
   try {
@@ -345,6 +348,7 @@ export async function saveCloudEvaluatorRecord(uid: string, record: EvaluatorRec
 }
 
 export async function deleteAllCloudHabits(uid: string, scenarioIds: string[]): Promise<void> {
+  if (!db) return;
   for (const rawId of scenarioIds) {
     const scenId = safeId(rawId);
     const path = `users/${uid}/habitRecords/${scenId}`;
@@ -357,6 +361,7 @@ export async function deleteAllCloudHabits(uid: string, scenarioIds: string[]): 
 }
 
 export async function deleteAllCloudUserData(uid: string, state: AppState): Promise<void> {
+  if (!db) return;
   for (const s of state.sessions) {
     if (s.id.startsWith('sample-')) continue;
     try {

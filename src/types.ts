@@ -17,6 +17,19 @@ export type MentorMode = 'hint' | 'explain' | 'critique' | 'logic_check';
 
 export type ExerciseDifficulty = 'Foundational' | 'Intermediate' | 'Stretch';
 
+export type RecoveryReason = 'stuck' | 'rushed' | 'curious' | 'habit';
+
+export interface RecoveryEvent {
+  id: string;
+  timestamp: string; // ISO
+  source: 'pass' | 'self_report';
+  siteOrTask: string;
+  activity: string;
+  triedFirst: string;
+  reason: RecoveryReason;
+  freezeUsed: boolean;
+}
+
 export interface Exercise {
   id: string;
   title: string;
@@ -28,6 +41,7 @@ export interface Exercise {
   recallPrompt: string;
   difficulty: ExerciseDifficulty;
   isPersonalized?: boolean;
+  twoMinuteRedo?: boolean;
 }
 
 export interface MentorMessage {
@@ -38,6 +52,8 @@ export interface MentorMessage {
   conceptFocus: string;
   habitNote: string;
   timestamp: string;
+  offlineCoach?: boolean;
+  notice?: string;
 }
 
 export interface AttemptFeedback {
@@ -46,6 +62,8 @@ export interface AttemptFeedback {
   blindSpots: string[];
   retentionQuestion: string;
   encouragement: string;
+  offlineCoach?: boolean;
+  notice?: string;
 }
 
 export interface SessionRecord {
@@ -129,6 +147,12 @@ export interface ShieldEvent {
   timestamp: string;
 }
 
+export interface UnlockReflection {
+  id: string;
+  reason: string;
+  timestamp: string;
+}
+
 export interface ShieldState {
   dailyAiCapMinutes: number;
   strictFocusActive: boolean;
@@ -138,6 +162,7 @@ export interface ShieldState {
   focusSessionsCompleted: number;
   apps: BlockedAIApp[];
   events: ShieldEvent[];
+  unlockReasons?: UnlockReflection[];
   lastResetDate: string; // YYYY-MM-DD
 }
 
@@ -328,5 +353,6 @@ export interface AppState {
   theme: 'light' | 'dark';
   onboardingDismissed: boolean;
   usingSampleData: boolean;
+  recoveryEvents?: RecoveryEvent[];
 }
 

@@ -3,15 +3,18 @@ import {
   Ban,
   Clock,
   Download,
+  HeartHandshake,
   Lock,
   Plus,
   ShieldCheck,
   ShieldOff,
   Trash2,
   Unlock,
+  WifiOff,
 } from 'lucide-react';
 import type { BlockedAIApp, ShieldEvent, ShieldState } from '../types';
 import type { ExtensionStatus } from '../hooks/useExtensionBridge';
+import { useOnlineStatus } from '../hooks/useOnlineStatus';
 
 interface ShieldViewProps {
   shield: ShieldState;
@@ -19,7 +22,7 @@ interface ShieldViewProps {
   monitoringEnabled: boolean;
   onToggleMonitoring: () => void;
   onStartFocus: (minutes: number) => void;
-  onEndFocusEarly: () => void;
+  onEndFocusEarly: (reason: string) => void;
   onToggleAppBlock: (appId: string) => void;
   onUpdateAppLimit: (appId: string, minutes: number) => void;
   onLogAppUsage: (appId: string, minutesDelta: number) => void;
@@ -33,6 +36,7 @@ interface ShieldViewProps {
   onSetExtBlocker: (enabled: boolean) => void;
   onSetExtStrict: (strict: boolean) => void;
   onReconnectExt?: () => void;
+  onRequestRecovery: (mode: 'pass' | 'self_report', siteOrTask: string) => void;
 }
 
 const DURATION_PRESETS = [15, 25, 45, 60];
@@ -58,6 +62,7 @@ export function ShieldView({
   onSetExtBlocker,
   onSetExtStrict,
   onReconnectExt,
+  onRequestRecovery,
 }: ShieldViewProps) {
   const [selectedDuration, setSelectedDuration] = useState<number>(shield.focusDurationMinutes || 25);
   const [testUrl, setTestUrl] = useState('');
@@ -65,23 +70,11 @@ export function ShieldView({
   const [newDomain, setNewDomain] = useState('');
   const [newLimit, setNewLimit] = useState<number>(0);
   const [addedBanner, setAddedBanner] = useState<string | null>(null);
+  const [addError, setAddError] = useState<string | null>(null);
   const [showAddForm, setShowAddForm] = useState(false);
-
-  const [unlockOpen, setUnlockOpen] = useState(false);
-  const [unlockReason, setUnlockReason] = useState('');
-  const [unlockCountdown, setUnlockCountdown] = useState(5);
+  const isOnline = useOnlineStatus();
 
   const focusActive = remainingSeconds > 0 || shield.strictFocusActive;
-
-  useEffect(() => {
-    if (!unlockOpen) {
-      setUnlockCountdown(5);
-      return;
-    }
-    if (unlockCountdown <= 0) return;
-    const t = window.setTimeout(() => setUnlockCountdown((c) => c - 1), 1000);
-    return () => window.clearTimeout(t);
-  }, [unlockOpen, unlockCountdown]);
 
   const totalUsedToday = shield.apps.reduce((sum, a) => sum + a.usedMinutesToday, 0);
   const totalBlockedToday = shield.apps.reduce((sum, a) => sum + a.blockedAttemptsToday, 0);
@@ -98,29 +91,31 @@ export function ShieldView({
 
   const handleAddAppSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newName.trim()) return;
+    setAddError(null);
     const raw = newName.trim();
+    if (!raw) {
+      setAddError('Enter a site name or domain like quizlet.com first.');
+      return;
+    }
     const looksLikeDomain = raw.includes('.') && !raw.includes(' ');
     const displayName = looksLikeDomain
       ? raw.replace(/^https?:\/\//, '').replace(/^www\./, '').split('/')[0]
       : raw;
-    const cleanedDomain =
+    const cleanedDomain = (
       newDomain.trim().replace(/^https?:\/\//, '').replace(/^www\./, '').split('/')[0] ||
-      (looksLikeDomain ? displayName.toLowerCase() : `${raw.toLowerCase().replace(/\s+/g, '')}.com`);
+      (looksLikeDomain ? displayName.toLowerCase() : `${raw.toLowerCase().replace(/\s+/g, '')}.com`)
+    ).trim();
+    if (!cleanedDomain || !/^[a-z0-9.-]+\.[a-z]{2,}$/i.test(cleanedDomain)) {
+      setAddError('Please enter a valid domain such as quizlet.com or grok.com.');
+      return;
+    }
     onAddCustomApp(displayName, cleanedDomain, newLimit);
-    setAddedBanner(`${displayName} (${cleanedDomain}) added & synced! +10 XP`);
+    setAddedBanner(`${displayName} (${cleanedDomain}) added & synced to Chrome!`);
     window.setTimeout(() => setAddedBanner(null), 3200);
     setNewName('');
     setNewDomain('');
     setNewLimit(0);
     setShowAddForm(false);
-  };
-
-  const handleConfirmUnlock = () => {
-    if (unlockCountdown > 0 || unlockReason.trim().length < 8) return;
-    setUnlockOpen(false);
-    setUnlockReason('');
-    onEndFocusEarly();
   };
 
   const maxChartMin = Math.max(
@@ -133,14 +128,25 @@ export function ShieldView({
     <div className="space-y-6 pb-24">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-xs font-medium text-teal-700 dark:text-teal-400">
-            AI Screen Time &amp; Focus Shield
+          <p className="text-xs font-bold uppercase tracking-wider text-teal-700 dark:text-teal-400">
+            Shield
           </p>
-          <h1 className="mt-1 font-display text-3xl font-semibold text-slate-900 dark:text-white text-balance">
-            Block AI distractions during deep thinking
+          <h1 className="mt-1 font-display text-3xl font-black text-slate-900 dark:text-white text-balance">
+            Pause AI tabs so you think first
           </h1>
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+            ThinkFirst slows you down and helps you recover.
+          </p>
         </div>
-        <div className="text-xs font-medium text-slate-500 dark:text-slate-400">
+        <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-slate-500 dark:text-slate-400">
+          <button
+            type="button"
+            onClick={() => onRequestRecovery('self_report', 'AI chat')}
+            className="btn-duo btn-duo-surface flex min-h-[40px] items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold"
+          >
+            <HeartHandshake className="h-4 w-4 text-teal-700 dark:text-teal-400" aria-hidden="true" />
+            <span>I used AI</span>
+          </button>
           {focusActive ? (
             <span className="inline-flex items-center gap-1.5 text-rose-700 dark:text-rose-400">
               <Lock className="h-3.5 w-3.5" aria-hidden="true" />
@@ -149,7 +155,7 @@ export function ShieldView({
           ) : (
             <span className="inline-flex items-center gap-1.5 text-slate-600 dark:text-slate-300">
               <ShieldCheck className="h-3.5 w-3.5 text-teal-700 dark:text-teal-400" aria-hidden="true" />
-              {shield.apps.filter((a) => a.blocked).length} of {shield.apps.length} AI apps set to block
+              {shield.apps.filter((a) => a.blocked).length} of {shield.apps.length} blocked
             </span>
           )}
         </div>
@@ -166,9 +172,9 @@ export function ShieldView({
               Stop yourself before opening any AI website
             </h2>
             <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-              Try opening any AI site below to see the full-screen <strong>Think First</strong> pause gate. To make
-              your browser stop <em>every</em> real AI tab automatically (30+ sites &amp; all <code>*.ai</code>{' '}
-              domains), install the included v2.5 Chrome extension.
+              Try opening any AI site below to preview the <strong>Think First</strong> pause gate (simulated inside
+              this web page). For <em>real</em> automatic blocking across Chrome, Brave, or Edge tabs (30+ sites &amp;
+              all <code>*.ai</code> domains), install the companion v2.6 Chrome extension.
             </p>
           </div>
           <a
@@ -197,7 +203,8 @@ export function ShieldView({
                 </span>
               ) : (
                 <span className="text-slate-700 dark:text-slate-300">
-                  Extension not connected yet — load the zip in chrome://extensions and refresh this page
+                  Extension not connected — update/reload in chrome://extensions, then click the toolbar icon →
+                  <strong> Connect &amp; Sync This Tab</strong>
                 </span>
               )}
             </p>
@@ -205,6 +212,15 @@ export function ShieldView({
               <p className="mt-0.5 text-[11px] text-slate-600 dark:text-slate-300">
                 <span className="font-mono font-semibold">{extensionStatus.blockedToday}</span> AI visits stopped in
                 Chrome today · <span className="font-mono">{extensionStatus.passesToday}</span> 10m passes used
+                {extensionStatus.lastSyncedAt && (
+                  <>
+                    {' '}· Synced{' '}
+                    {new Date(extensionStatus.lastSyncedAt).toLocaleTimeString([], {
+                      hour: '2-digit',
+                      minute: '2-digit',
+                    })}
+                  </>
+                )}
               </p>
             )}
           </div>
@@ -233,6 +249,15 @@ export function ShieldView({
               >
                 {extensionStatus.strictMode ? 'Strict On' : 'Strict Off'}
               </button>
+              {onReconnectExt && (
+                <button
+                  type="button"
+                  onClick={onReconnectExt}
+                  className="min-h-[34px] rounded-lg border border-emerald-300 bg-white px-3 font-semibold text-emerald-800 transition-colors hover:bg-emerald-50 dark:border-emerald-800 dark:bg-slate-900 dark:text-emerald-300"
+                >
+                  Sync Now
+                </button>
+              )}
             </div>
           ) : (
             <div className="flex flex-wrap items-center gap-2">
@@ -258,6 +283,15 @@ export function ShieldView({
             </div>
           )}
         </div>
+
+        {!isOnline && (
+          <p className="mt-3 flex items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2 text-xs font-semibold text-amber-900 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-200">
+            <WifiOff className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span>
+              You are offline. Local site rules and Chrome extension blocking still work; reconnect to download the .zip bundle.
+            </span>
+          </p>
+        )}
 
         <form
           onSubmit={(e) => {
@@ -309,11 +343,11 @@ export function ShieldView({
       <section className="rounded-3xl border-2 border-slate-200 bg-white p-5 sm:p-6 dark:border-slate-800 dark:bg-[#16222F]">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <p className="font-display text-xs font-extrabold uppercase tracking-wider text-[#58CC02]">
-              Add Any App or Website (+10 XP)
+            <p className="font-display text-xs font-extrabold uppercase tracking-wider text-teal-700 dark:text-teal-400">
+              Add Custom Website to Block
             </p>
             <h2 className="mt-0.5 font-display text-xl font-black text-slate-900 dark:text-white">
-              Type any AI app to block &amp; track it everywhere
+              Add any website to pause in Chrome
             </h2>
           </div>
         </div>
@@ -322,23 +356,29 @@ export function ShieldView({
           <input
             type="text"
             value={newName}
-            onChange={(e) => setNewName(e.target.value)}
-            placeholder="Type app or website (e.g. Character.AI, grok.com, DeepSeek)"
+            onChange={(e) => {
+              setNewName(e.target.value);
+              if (addError) setAddError(null);
+            }}
+            placeholder="Type app or domain (e.g. quizlet.com, grok.com)"
             required
-            className="min-h-[48px] rounded-2xl border-2 border-slate-200 bg-slate-50 px-4 text-sm font-medium text-slate-900 focus:border-[#58CC02] focus:bg-white focus:outline-none sm:col-span-5 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+            className="min-h-[48px] rounded-2xl border-2 border-slate-200 bg-slate-50 px-4 text-sm font-medium text-slate-900 focus:border-teal-700 focus:bg-white focus:outline-none sm:col-span-5 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
           />
           <input
             type="text"
             value={newDomain}
-            onChange={(e) => setNewDomain(e.target.value)}
+            onChange={(e) => {
+              setNewDomain(e.target.value);
+              if (addError) setAddError(null);
+            }}
             placeholder="Domain (optional)"
-            className="min-h-[48px] rounded-2xl border-2 border-slate-200 bg-slate-50 px-4 text-sm font-medium text-slate-900 focus:border-[#1CB0F6] focus:bg-white focus:outline-none sm:col-span-3 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+            className="min-h-[48px] rounded-2xl border-2 border-slate-200 bg-slate-50 px-4 text-sm font-medium text-slate-900 focus:border-teal-700 focus:bg-white focus:outline-none sm:col-span-3 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
           />
           <select
             value={newLimit}
             onChange={(e) => setNewLimit(Number(e.target.value))}
             aria-label="Daily limit"
-            className="min-h-[48px] rounded-2xl border-2 border-slate-200 bg-slate-50 px-3 text-sm font-semibold text-slate-900 focus:border-[#1CB0F6] focus:outline-none sm:col-span-2 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+            className="min-h-[48px] rounded-2xl border-2 border-slate-200 bg-slate-50 px-3 text-sm font-semibold text-slate-900 focus:border-teal-700 focus:outline-none sm:col-span-2 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
           >
             <option value={0}>Block now</option>
             <option value={10}>10m / day</option>
@@ -347,11 +387,20 @@ export function ShieldView({
           </select>
           <button
             type="submit"
-            className="btn-duo btn-duo-green min-h-[48px] rounded-2xl px-4 text-sm font-extrabold uppercase tracking-wide sm:col-span-2"
+            className="btn-duo btn-duo-teal min-h-[48px] rounded-2xl px-4 text-sm font-extrabold uppercase tracking-wide sm:col-span-2"
           >
             + Block
           </button>
         </form>
+
+        {addError && (
+          <p
+            role="alert"
+            className="mt-3 rounded-xl bg-rose-50 px-3.5 py-2 text-xs font-bold text-rose-800 dark:bg-rose-950/60 dark:text-rose-200"
+          >
+            {addError}
+          </p>
+        )}
 
         {addedBanner && (
           <p className="mt-3 rounded-xl bg-emerald-50 px-3.5 py-2 text-xs font-bold text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
@@ -384,11 +433,11 @@ export function ShieldView({
             </div>
             <button
               type="button"
-              onClick={() => setUnlockOpen(true)}
+              onClick={() => onRequestRecovery('pass', 'Focus Shield Lock')}
               className="flex min-h-[46px] shrink-0 items-center justify-center gap-2 rounded-xl border border-rose-300 bg-white px-5 py-2.5 text-sm font-semibold text-rose-800 transition-colors hover:bg-rose-50 dark:border-rose-800 dark:bg-slate-900 dark:text-rose-300"
             >
               <Unlock className="h-4 w-4" aria-hidden="true" />
-              <span>Unlock Early</span>
+              <span>Unlock Pass (30s Pause)</span>
             </button>
           </div>
         ) : (
@@ -432,52 +481,6 @@ export function ShieldView({
           </div>
         )}
       </section>
-
-      {/* Friction Gate Modal for Early Unlock */}
-      {unlockOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="early-unlock-title"
-        >
-          <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-xl dark:border-slate-800 dark:bg-[#141C24]">
-            <h2 id="early-unlock-title" className="font-display text-xl font-semibold text-slate-900 dark:text-white">
-              Pause before unlocking AI
-            </h2>
-            <p className="mt-1.5 text-sm text-slate-600 dark:text-slate-300">
-              Write one short sentence explaining why you genuinely need AI assistance right now.
-            </p>
-            <textarea
-              rows={3}
-              value={unlockReason}
-              onChange={(e) => setUnlockReason(e.target.value)}
-              placeholder="I tried solving it myself first and got stuck on..."
-              className="mt-4 w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-900 focus:border-teal-700 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
-            />
-            <div className="mt-4 flex gap-2.5">
-              <button
-                type="button"
-                onClick={() => {
-                  setUnlockOpen(false);
-                  setUnlockReason('');
-                }}
-                className="min-h-[44px] flex-1 rounded-xl bg-teal-700 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-800"
-              >
-                Stay Locked
-              </button>
-              <button
-                type="button"
-                disabled={unlockCountdown > 0 || unlockReason.trim().length < 8}
-                onClick={handleConfirmUnlock}
-                className="min-h-[44px] flex-1 rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 disabled:opacity-45 dark:border-slate-700 dark:text-slate-200"
-              >
-                {unlockCountdown > 0 ? `Wait ${unlockCountdown}s` : 'Unlock Now'}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
 
       {/* 4-column Screen Time Summary Strip */}
       <section className="grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -749,6 +752,31 @@ export function ShieldView({
                 </li>
               ))}
             </ul>
+          )}
+          {shield.unlockReasons && shield.unlockReasons.length > 0 && (
+            <div className="mt-4 border-t border-slate-100 pt-3 dark:border-slate-800">
+              <p className="text-xs font-semibold text-slate-700 dark:text-slate-200">
+                Early-Unlock Reflections
+              </p>
+              <ul className="mt-2 space-y-1.5">
+                {shield.unlockReasons.slice(0, 5).map((entry) => (
+                  <li
+                    key={entry.id}
+                    className="rounded-lg bg-amber-50/70 px-3 py-2 text-xs text-slate-700 dark:bg-amber-950/30 dark:text-slate-200"
+                  >
+                    <p>{entry.reason}</p>
+                    <p className="mt-0.5 font-mono text-[10px] text-slate-500 dark:text-slate-400">
+                      {new Date(entry.timestamp).toLocaleString([], {
+                        month: 'short',
+                        day: 'numeric',
+                        hour: '2-digit',
+                        minute: '2-digit',
+                      })}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            </div>
           )}
         </div>
 

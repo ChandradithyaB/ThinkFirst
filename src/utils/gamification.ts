@@ -1,4 +1,4 @@
-import type { GamificationState, HabitQuizRecord, SessionRecord } from '../types';
+import type { GamificationState } from '../types';
 import { toLocalDateKey } from './analytics';
 
 export function createDefaultGamification(): GamificationState {
@@ -44,64 +44,4 @@ export function computeRankFromXp(xp: number): RankInfo {
     ...current,
     progressPct,
   };
-}
-
-export interface DailyQuest {
-  id: string;
-  title: string;
-  current: number;
-  target: number;
-  rewardXp: number;
-  completed: boolean;
-}
-
-export function buildDailyQuests(params: {
-  sessions: SessionRecord[];
-  habitRecords: HabitQuizRecord[];
-  aiBlockedResistedToday: number;
-  xpEarnedToday: number;
-  dailyXpGoal: number;
-}): DailyQuest[] {
-  const todayKey = toLocalDateKey(new Date());
-  const soloToday = params.sessions.filter(
-    (s) => s.completedSolo && toLocalDateKey(new Date(s.completedAt)) === todayKey
-  ).length;
-  const habitsToday = params.habitRecords.filter(
-    (h) => toLocalDateKey(new Date(h.answeredAt)) === todayKey
-  ).length;
-
-  return [
-    {
-      id: 'quest-xp',
-      title: `Earn ${params.dailyXpGoal} XP today`,
-      current: Math.min(params.dailyXpGoal, params.xpEarnedToday),
-      target: params.dailyXpGoal,
-      rewardXp: 20,
-      completed: params.xpEarnedToday >= params.dailyXpGoal,
-    },
-    {
-      id: 'quest-solo',
-      title: 'Finish 1 exercise solo (no hints)',
-      current: Math.min(1, soloToday),
-      target: 1,
-      rewardXp: 35,
-      completed: soloToday >= 1,
-    },
-    {
-      id: 'quest-habits',
-      title: 'Answer 2 AI habit scenarios',
-      current: Math.min(2, habitsToday),
-      target: 2,
-      rewardXp: 20,
-      completed: habitsToday >= 2,
-    },
-    {
-      id: 'quest-shield',
-      title: 'Pause or block 1 AI temptation',
-      current: Math.min(1, params.aiBlockedResistedToday),
-      target: 1,
-      rewardXp: 15,
-      completed: params.aiBlockedResistedToday >= 1,
-    },
-  ];
 }

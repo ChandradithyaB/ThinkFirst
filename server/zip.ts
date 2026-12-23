@@ -37,7 +37,7 @@ function collectFiles(
 
 export function buildDirectoryZip(
   sourceDir: string,
-  prefixDir = 'ThinkFirst-Android-Shield',
+  prefixDir = 'ThinkFirst-Chrome-Extension',
   shouldSkip?: (relPath: string, isDir: boolean, name: string) => boolean
 ): Buffer {
   const files = collectFiles(sourceDir, sourceDir, shouldSkip);

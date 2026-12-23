@@ -162,9 +162,19 @@ export function VerifyView({
             </button>
           </div>
           {genError && (
-            <div className="mt-3 flex items-start gap-2 rounded-xl bg-rose-50 p-3 text-xs text-rose-800 dark:bg-rose-950/60 dark:text-rose-200">
-              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>{genError}</span>
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-rose-50 p-3 text-xs text-rose-800 dark:bg-rose-950/60 dark:text-rose-200">
+              <div className="flex items-start gap-2">
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>{genError}</span>
+              </div>
+              <button
+                type="button"
+                disabled={generating}
+                onClick={handleGenerateLab}
+                className="rounded-lg border border-rose-300 bg-white px-2.5 py-1 font-semibold text-rose-800 hover:bg-rose-100 disabled:opacity-50 dark:border-rose-700 dark:bg-slate-900 dark:text-rose-200"
+              >
+                Retry
+              </button>
             </div>
           )}
         </div>

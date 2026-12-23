@@ -6,7 +6,27 @@ import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
 export default defineConfig(() => {
+  let fallbackFirebaseEnv: Record<string, string> = {};
+  const localConfigPath = path.resolve(__dirname, 'firebase-applet-config.json');
+  if (!process.env.VITE_FIREBASE_API_KEY && fs.existsSync(localConfigPath)) {
+    try {
+      const parsed = JSON.parse(fs.readFileSync(localConfigPath, 'utf-8')) as Record<string, string>;
+      fallbackFirebaseEnv = {
+        'import.meta.env.VITE_FIREBASE_API_KEY': JSON.stringify(parsed.apiKey ?? ''),
+        'import.meta.env.VITE_FIREBASE_AUTH_DOMAIN': JSON.stringify(parsed.authDomain ?? ''),
+        'import.meta.env.VITE_FIREBASE_PROJECT_ID': JSON.stringify(parsed.projectId ?? ''),
+        'import.meta.env.VITE_FIREBASE_STORAGE_BUCKET': JSON.stringify(parsed.storageBucket ?? ''),
+        'import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID': JSON.stringify(parsed.messagingSenderId ?? ''),
+        'import.meta.env.VITE_FIREBASE_APP_ID': JSON.stringify(parsed.appId ?? ''),
+        'import.meta.env.VITE_FIREBASE_DATABASE_ID': JSON.stringify(parsed.firestoreDatabaseId ?? ''),
+      };
+    } catch {
+      // Ignore malformed optional local config
+    }
+  }
+
   return {
+    define: fallbackFirebaseEnv,
     plugins: [
       react(),
       tailwindcss(),
@@ -82,7 +102,7 @@ export default defineConfig(() => {
           ],
         },
         devOptions: {
-          enabled: true,
+          enabled: false,
           type: 'module',
         },
       }),
@@ -115,7 +135,8 @@ export default defineConfig(() => {
       },
     },
     server: {
-      hmr: process.env.DISABLE_HMR !== 'true',
+      hmr: false as const,
+      ws: false as const,
       watch: process.env.DISABLE_HMR === 'true' ? null : {},
     },
   };

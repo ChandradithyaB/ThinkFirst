@@ -22,12 +22,12 @@ export function BlockedOverlayModal({
   onDismiss,
   onGoPractice,
 }: BlockedOverlayModalProps) {
-  const [pauseSeconds, setPauseSeconds] = useState(10);
+  const [pauseSeconds, setPauseSeconds] = useState(30);
   const [firstThought, setFirstThought] = useState('');
 
   useEffect(() => {
     if (!event) return;
-    setPauseSeconds(10);
+    setPauseSeconds(30);
     setFirstThought('');
   }, [event?.id]);
 
@@ -53,7 +53,7 @@ export function BlockedOverlayModal({
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 text-teal-400">
             <ShieldBan className="h-5 w-5" aria-hidden="true" />
-            <span className="text-xs font-semibold tracking-wider uppercase">ThinkFirst Intercept Gate</span>
+            <span className="text-xs font-semibold tracking-wider uppercase">ThinkFirst Urge Pause</span>
           </div>
           <span className="rounded-lg bg-rose-950/70 px-2.5 py-1 text-[11px] font-semibold text-rose-300">
             {event.reason}
@@ -67,14 +67,13 @@ export function BlockedOverlayModal({
           Hold on — <span className="text-rose-300">{event.targetName}</span> is paused.
         </h2>
         <p className="mt-2.5 text-sm leading-relaxed text-slate-300">
-          Take a quick breath and try the problem in your own words before opening AI. A short pause builds stronger
-          memory and independent reasoning.
+          ThinkFirst slows you down and helps you recover. Try the problem yourself before opening AI.
         </p>
 
         <div className="mt-5 flex items-center justify-between rounded-2xl border border-slate-800 bg-slate-950/60 px-4 py-3">
           <div>
             <p className="text-xs text-slate-400">
-              {pauseSeconds > 0 ? 'Required thinking pause' : 'Pause complete — draft your first thought'}
+              {pauseSeconds > 0 ? '30-second Urge Pause' : 'Pause complete — write what you tried'}
             </p>
             <p className="mt-0.5 text-[11px] text-slate-500">
               {blockedCountToday} AI {blockedCountToday === 1 ? 'visit' : 'visits'} stopped today
@@ -88,14 +87,14 @@ export function BlockedOverlayModal({
 
         <div className="mt-5">
           <label htmlFor="intercept-thought" className="block text-xs font-semibold text-slate-200">
-            What have you already tried—or what is your own first idea?
+            What have you tried so far?
           </label>
           <textarea
             id="intercept-thought"
             rows={3}
             value={firstThought}
             onChange={(e) => setFirstThought(e.target.value)}
-            placeholder="Write at least 6 words before closing this gate..."
+            placeholder="Write at least 6 words about what you tried on your own..."
             className="mt-2 w-full rounded-xl border border-slate-700 bg-slate-950/70 p-3 text-sm text-white placeholder:text-slate-500 focus:border-teal-500 focus:outline-none"
           />
           <p className="mt-1 text-[11px] text-slate-400">

@@ -1,8 +1,9 @@
-import { Cloud, Download, LogIn, LogOut, Moon, RotateCcw, Sun, Trash2, X } from 'lucide-react';
+import { Cloud, Download, Lock, LogIn, LogOut, Moon, RotateCcw, Sun, Trash2, X } from 'lucide-react';
 
 interface PWAInstallSheetProps {
   open: boolean;
   onClose: () => void;
+  onOpenPrivacy: () => void;
   theme: 'light' | 'dark';
   onToggleTheme: () => void;
   dailyGoal: number;
@@ -25,6 +26,7 @@ interface PWAInstallSheetProps {
 export function PWAInstallSheet({
   open,
   onClose,
+  onOpenPrivacy,
   theme,
   onToggleTheme,
   dailyGoal,
@@ -74,11 +76,13 @@ export function PWAInstallSheet({
         </div>
 
         <div className="mt-5 space-y-5">
-          {/* Cloud Sync / Google Sign-In */}
+          {/* Optional Google Backup & Sync */}
           <section className="space-y-2.5">
             <div className="flex items-center gap-2">
               <Cloud className="h-4 w-4 text-teal-700 dark:text-teal-400" aria-hidden="true" />
-              <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">Cloud Sync</h3>
+              <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                Back up and sync your progress
+              </h3>
             </div>
             {authUser ? (
               <div className="space-y-2.5 rounded-xl bg-slate-50 p-3.5 text-sm dark:bg-slate-900/70">
@@ -107,45 +111,24 @@ export function PWAInstallSheet({
                   <span>Sign Out</span>
                 </button>
               </div>
-            ) : localAccount ? (
+            ) : (
               <div className="space-y-2.5 rounded-xl bg-slate-50 p-3.5 text-sm dark:bg-slate-900/70">
                 <div>
-                  <p className="font-semibold text-slate-900 dark:text-white">{localAccount.name}</p>
+                  <p className="font-semibold text-slate-900 dark:text-white">
+                    {localAccount?.name || 'Guest'}
+                  </p>
                   <p className="text-xs text-slate-500 dark:text-slate-400">
-                    {localAccount.email || 'Local device account'}
+                    Your progress is saved on this device. Sign in to back it up.
                   </p>
                 </div>
                 <button
                   type="button"
                   disabled={authLoading}
                   onClick={onSignIn}
-                  className="flex min-h-[40px] w-full items-center justify-center gap-2 rounded-lg bg-slate-900 px-3 py-2 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-60 dark:bg-teal-700 dark:hover:bg-teal-800"
+                  className="flex min-h-[42px] w-full items-center justify-center gap-2 rounded-lg bg-slate-900 px-3 py-2 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-60 dark:bg-teal-700 dark:hover:bg-teal-800"
                 >
                   <LogIn className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>{authLoading ? 'Signing in...' : 'Connect Google Cloud Sync'}</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={onSignOut}
-                  className="flex min-h-[40px] w-full items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
-                >
-                  <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Sign Out</span>
-                </button>
-              </div>
-            ) : (
-              <div className="space-y-2.5">
-                <p className="text-xs leading-relaxed text-slate-500 dark:text-slate-400">
-                  Sign in with Google to save your sessions, drills, and AI habit history across your devices.
-                </p>
-                <button
-                  type="button"
-                  disabled={authLoading}
-                  onClick={onSignIn}
-                  className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-slate-800 disabled:opacity-60 dark:bg-teal-700 dark:hover:bg-teal-800"
-                >
-                  <LogIn className="h-4 w-4" aria-hidden="true" />
-                  <span>{authLoading ? 'Signing in...' : 'Sign In With Google'}</span>
+                  <span>{authLoading ? 'Signing in...' : 'Back up with Google (Optional)'}</span>
                 </button>
               </div>
             )}
@@ -154,12 +137,12 @@ export function PWAInstallSheet({
             )}
           </section>
 
-          {/* Browser Extension & Website Downloads */}
+          {/* Browser Extension */}
           <section className="space-y-2.5 border-t border-slate-100 pt-4 dark:border-slate-800">
-            <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">Browser Extension &amp; Downloads</h3>
+            <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">Chrome Extension</h3>
             <p className="text-xs leading-relaxed text-slate-500 dark:text-slate-400">
-              Install the Chrome extension to automatically pause AI websites in Chrome, Brave, or Edge and sync live
-              with ThinkFirst.
+              Pause AI websites in Chrome, Brave, or Edge and sync live with ThinkFirst. No browsing history is sent
+              anywhere — only blocked-site counts stay in your browser.
             </p>
             <a
               href="/api/download-chrome-extension"
@@ -169,14 +152,17 @@ export function PWAInstallSheet({
               <Download className="h-4 w-4" aria-hidden="true" />
               <span>Download Chrome Extension (.zip)</span>
             </a>
-            <a
-              href="/api/download-full-app"
-              download="ThinkFirst-Complete-App.zip"
-              className="flex min-h-[42px] w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-800 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800"
+            <button
+              type="button"
+              onClick={() => {
+                onClose();
+                onOpenPrivacy();
+              }}
+              className="flex min-h-[40px] w-full items-center justify-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
             >
-              <Download className="h-3.5 w-3.5 text-teal-700 dark:text-teal-400" aria-hidden="true" />
-              <span>Download Complete Website (.zip)</span>
-            </a>
+              <Lock className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Privacy &amp; Permission Details</span>
+            </button>
           </section>
 
           {/* Theme toggle */}

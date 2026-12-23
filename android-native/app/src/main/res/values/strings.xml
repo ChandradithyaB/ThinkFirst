@@ -1,5 +1,0 @@
-<resources>
-    <string name="app_name">ThinkFirst Shield</string>
-    <string name="accessibility_service_label">ThinkFirst AI Blocker</string>
-    <string name="accessibility_service_description">Detects when blocked AI apps or AI websites are opened during focus sessions or after reaching daily limits, and immediately redirects you to a calm focus screen so you can think independently.</string>
-</resources>
