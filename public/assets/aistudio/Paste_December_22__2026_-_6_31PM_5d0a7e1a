@@ -1,0 +1,499 @@
+Skip to content
+
+C
+Chandradithya Boobathi's Workspace
+free plan
+Build
+
+Overview
+Projects
+Deployments
+Operate
+
+Logs
+Monitoring
+Domains
+Databases
+Storage
+Assist
+
+Copilot
+Account
+
+Settings
+Support
+Docs
+Live updates on
+
+Chandradithya Boobathi's Workspace
+Deployments
+ThinkFirst
+10443391
+Last deploy failed
+
+Search or jump to…
+K
+
+
+ex
+ThinkFirst
+Failed
+Change live link to new domain
+
+Branch
+main
+Commit
+9b07705
+Slot
+—
+Created
+2 minutes ago
+Duration
+—
+Deployment
+10443391
+
+Domain
+Not assigned
+Pipeline
+Queued
+Done
+Build
+Failed
+3
+Release
+Skipped
+4
+Live
+Skipped
+Dependency installation failed
+
+Dependency installation failed: The package manager could not install one or more application dependencies.
+
+Next: Run the same install command locally and fix the reported dependency or lockfile error.
+
+Why it failed
+The first errors from the build output. Copilot can propose a fix.
+
+#11 0.303 			const error = /* @__PURE__ */ new Error("Cannot find native binding. npm has a bug related to optional dependencies (https://github.com/npm/cli/issues/4828). Please try `npm i` again after removing both package-lock.json and node_modules directory.");
+
+#11 0.303 Error: Cannot find native binding. npm has a bug related to optional dependencies (https://github.com/npm/cli/issues/4828). Please try `npm i` again after removing both package-lock.json and node_modules directory.
+
+#11 0.303   cause: Error: Cannot find module '@rolldown/binding-wasm32-wasi'
+
+#11 0.303     cause: Error: Cannot find module './rolldown-binding.wasi.cjs'
+
+#11 0.303       cause: Error: Cannot find module '@rolldown/binding-linux-x64-musl'
+
+#11 0.303         cause: Error: Cannot find module './rolldown-binding.linux-x64-musl.node'
+
+Build and release logs
+400 lines
+Search logs
+All
+Errors 179
+Warnings 5
+...[Excerpt: use /api/deployments/10443391-749d-4897-91f2-73284f0b5860/logs for full paginated log stream]
+fSBlbHNlIGlmICh0eXBlb2YgYXJnc1swXSA9PT0gJ251bWJlcicgJiYgdHlwZW9mIGFyZ3NbMV0gPT09ICdzdHJpbmcnICYmIExPT1BCQUNLLmhhcyhhcmdzWzFdKSkgewogICAgICBhcmdzWzFdID0gJzAuMC4wLjAnOwogICAgfQogICAgcmV0dXJuIG9yaWdpbmFsTGlzdGVuLmFwcGx5KHRoaXMsIGFyZ3MpOwogIH07Cn0K' | base64 -d > [redacted-path]/ensure-bind.cjs
+#8 CACHED
+#9 [4/7] COPY package*.json package-lock.json* ./
+#9 CACHED
+#10 [6/7] COPY . .
+#10 CACHED
+#11 [7/7] RUN npm run build
+#11 0.144 
+#11 0.144 > thinkfirst@1.0.0 build
+#11 0.144 > vite build
+#11 0.144 
+#11 0.303 file:///app/node_modules/rolldown/dist/shared/binding-CxpXjeYW.mjs:638
+#11 0.303 			const error = /* @__PURE__ */ new Error("Cannot find native binding. npm has a bug related to optional dependencies (https://github.com/npm/cli/issues/4828). Please try `npm i` again after removing both package-lock.json and node_modules directory.");
+#11 0.303 			                              ^
+#11 0.303 
+#11 0.303 Error: Cannot find native binding. npm has a bug related to optional dependencies (https://github.com/npm/cli/issues/4828). Please try `npm i` again after removing both package-lock.json and node_modules directory.
+#11 0.303     at file:///app/node_modules/rolldown/dist/shared/binding-CxpXjeYW.mjs:638:34
+#11 0.303     at file:///app/node_modules/rolldown/dist/shared/binding-CxpXjeYW.mjs:9:49
+#11 0.303     ... 2 lines matching cause stack trace ...
+#11 0.303     at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:681:26) {
+#11 0.303   cause: Error: Cannot find module '@rolldown/binding-wasm32-wasi'
+#11 0.303   Require stack:
+#11 0.303   - /app/node_modules/rolldown/dist/shared/binding-CxpXjeYW.mjs
+#11 0.303       at file:///app/node_modules/rolldown/dist/shared/binding-CxpXjeYW.mjs:526:18
+#11 0.303       ... 6 lines matching cause stack trace ...
+#11 0.303       at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:681:26) {
+#11 0.303     cause: Error: Cannot find module './rolldown-binding.wasi.cjs'
+#11 0.303     Require stack:
+#11 0.303     - /app/node_modules/rolldown/dist/shared/binding-CxpXjeYW.mjs
+#11 0.303         at file:///app/node_modules/rolldown/dist/shared/binding-CxpXjeYW.mjs:526:18
+#11 0.303         ... 6 lines matching cause stack trace ...
+#11 0.303         at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:681:26) {
+#11 0.303       cause: Error: Cannot find module '@rolldown/binding-linux-x64-musl'
+#11 0.303       Require stack:
+#11 0.303       - /app/node_modules/rolldown/dist/shared/binding-CxpXjeYW.mjs
+#11 0.303           at file:///app/node_modules/rolldown/dist/shared/binding-CxpXjeYW.mjs:526:18
+#11 0.303           ... 6 lines matching cause stack trace ...
+#11 0.303           at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:681:26) {
+#11 0.303         cause: Error: Cannot find module './rolldown-binding.linux-x64-musl.node'
+#11 0.303         Require stack:
+#11 0.303         - /app/node_modules/rolldown/dist/shared/binding-CxpXjeYW.mjs
+#11 0.303             at file:///app/node_modules/rolldown/dist/shared/binding-CxpXjeYW.mjs:526:18
+#11 0.303             at Array.reduce (<anonymous>)
+#11 0.303             at createLoadErrorChain (file:///app/node_modules/rolldown/dist/shared/binding-CxpXjeYW.mjs:519:17)
+#11 0.303             at file:///app/node_modules/rolldown/dist/shared/binding-CxpXjeYW.mjs:639:18
+#11 0.303             at file:///app/node_modules/rolldown/dist/shared/binding-CxpXjeYW.mjs:9:49
+#11 0.303             at file:///app/node_modules/rolldown/dist/shared/parse-B6JnsUAN.mjs:3:46
+#11 0.303             at ModuleJob.run (node:internal/modules/esm/module_job:343:25)
+#11 0.303             at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:681:26) {
+#11 0.303           cause: null
+#11 0.303         }
+#11 0.303       }
+#11 0.303     }
+#11 0.303   }
+#11 0.303 }
+#11 0.303 
+#11 0.303 Node.js v22.24.0
+#11 ERROR: process "/bin/sh -c npm run build" did not complete successfully: exit code: 1
+------
+ > [7/7] RUN npm run build:
+0.303             at ModuleJob.run (node:internal/modules/esm/module_job:343:25)
+0.303             at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:681:26) {
+0.303           cause: null
+0.303         }
+0.303       }
+0.303     }
+0.303   }
+0.303 }
+0.303 
+0.303 Node.js v22.24.0
+------
+WARNING: local cache import at /srv/deployxa/cache/buildkit/e776134d-c9d8-4a99-8153-310e9db03bdd not found due to err: could not read /srv/deployxa/cache/buildkit/e776134d-c9d8-4a99-8153-310e9db03bdd/index.json: open /srv/deployxa/cache/buildkit/e776134d-c9d8-4a99-8153-310e9db03bdd/index.json: no such file or directory
+Dockerfile:10
+--------------------
+   8 |     RUN npm ci || npm install --legacy-peer-deps
+   9 |     COPY . .
+  10 | >>> RUN npm run build
+  11 |     
+  12 |     EXPOSE 3000
+--------------------
+ERROR: failed to solve: process "/bin/sh -c npm run build" did not complete successfully: exit code: 1
+[Auto-Repair] Build failure detected. Analyzing stderr log with AI Cloud Engineer...
+[Auto-Repair] Build failed due to missing @rolldown/binding-wasm32-wasi. Auto-installed @rolldown/binding-wasm32-wasi and resumed deployment.
+[Auto-Repair] Retrying build (attempt 2 of 3)...
+[System] Initiating build for image: registry.deployxa.com/deployxa/e776134d-c9d8-4a99-8153-310e9db03bdd:10443391-749d-4897-91f2-73284f0b5860
+[BuildKit Sandbox] Building "registry.deployxa.com/deployxa/e776134d-c9d8-4a99-8153-310e9db03bdd:10443391-749d-4897-91f2-73284f0b5860" with isolated runner [deployxa-buildkit]...
+[BuildKit Cache] Distributed layer caching enabled (type=local)
+#0 building with "deployxa-buildkit" instance using docker-container driver
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 2.55kB done
+#1 DONE 0.0s
+#2 [internal] load metadata for docker.io/library/node:22-alpine
+#2 DONE 0.2s
+#3 [internal] load .dockerignore
+#3 transferring context: 162B done
+#3 DONE 0.0s
+#4 [1/7] FROM docker.io/library/node:22-alpine@sha256:[container-hash]
+#4 resolve docker.io/library/node:22-alpine@sha256:[container-hash] 0.0s done
+#4 DONE 0.0s
+#5 [internal] load build context
+#5 transferring context: 4.21kB done
+#5 DONE 0.0s
+#6 [2/7] WORKDIR /app
+#6 CACHED
+#7 [3/7] RUN mkdir -p [redacted-path] && printf '%s' 'J3VzZSBzdHJpY3QnOwppZiAocHJvY2Vzcy5lbnYuREVQTE9ZWEFfRk9SQ0VfQklORCAhPT0gJzAnKSB7CiAgLy8gQWxsb3cgRGVwbG95WGEgY2xvdWQgaG9zdHMgaW4gVml0ZSAodjUuNC4xMisgYW5kIHY2KykgdG8gYXZvaWQgaG9zdCBibG9ja2luZwogIGNvbnN0IGRlZmF1bHRWaXRlQWxsb3dlZCA9ICcuZGVwbG95eGEub25saW5lLC5kZXBsb3l4YS5jb20sLmRlcGxveXhhLmNsb3VkLC5kZXBsb3l4YS5zaXRlLC5kZXBsb3l4YS5hcHAsLnByZXZpZXcuZGVwbG95eGEuY29tLGxvY2FsaG9zdCc7CiAgY29uc3QgZXhpc3RpbmdWaXRlQWxsb3dlZCA9IHByb2Nlc3MuZW52Ll9fVklURV9BRERJVElPTkFMX1NFUlZFUl9BTExPV0VEX0hPU1RTOwogIGlmICghZXhpc3RpbmdWaXRlQWxsb3dlZCkgewogICAgcHJvY2Vzcy5lbnYuX19WSVRFX0FERElUSU9OQUxfU0VSVkVSX0FMTE9XRURfSE9TVFMgPSBkZWZhdWx0Vml0ZUFsbG93ZWQ7CiAgfSBlbHNlIGlmICghZXhpc3RpbmdWaXRlQWxsb3dlZC5pbmNsdWRlcygnLmRlcGxveXhhLm9ubGluZScpKSB7CiAgICBwcm9jZXNzLmVudi5fX1ZJVEVfQURESVRJT05BTF9TRVJWRVJfQUxMT1dFRF9IT1NUUyA9IGV4aXN0aW5nVml0ZUFsbG93ZWQgKyAnLCcgKyBkZWZhdWx0Vml0ZUFsbG93ZWQ7CiAgfQoKICBjb25zdCBuZXQgPSByZXF1aXJlKCduZXQnKTsKICBjb25zdCBMT09QQkFDSyA9IG5ldyBTZXQoWydsb2NhbGhvc3QnLCAnMTI3LjAuMC4xJywgJzo6MScsICcwOjA6MDowOjA6MDowOjEnLCAnOjpmZmZmOjEyNy4wLjAuMSddKTsKICBjb25zdCByZXdyaXRlID0gKG9wdGlvbnMpID0+IHsKICAgIGlmICghb3B0aW9ucyB8fCB0eXBlb2Ygb3B0aW9ucyAhPT0gJ29iamVjdCcpIHJldHVybiBvcHRpb25zOwogICAgaWYgKHR5cGVvZiBvcHRpb25zLmhvc3QgPT09ICdzdHJpbmcnICYmIExPT1BCQUNLLmhhcyhvcHRpb25zLmhvc3QpKSB7CiAgICAgIHJldHVybiB7IC4uLm9wdGlvbnMsIGhvc3Q6ICcwLjAuMC4wJyB9OwogICAgfQogICAgcmV0dXJuIG9wdGlvbnM7CiAgfTsKICBjb25zdCBvcmlnaW5hbExpc3RlbiA9IG5ldC5TZXJ2ZXIucHJvdG90eXBlLmxpc3RlbjsKICBuZXQuU2VydmVyLnByb3RvdHlwZS5saXN0ZW4gPSBmdW5jdGlvbiAoLi4uYXJncykgewogICAgaWYgKGFyZ3MubGVuZ3RoICYmIGFyZ3NbMF0gIT09IG51bGwgJiYgdHlwZW9mIGFyZ3NbMF0gPT09ICdvYmplY3QnKSB7CiAgICAgIGFyZ3NbMF0gPSByZXdyaXRlKGFyZ3NbMF0pOwogICAgfSBlbHNlIGlmICh0eXBlb2YgYXJnc1swXSA9PT0gJ251bWJlcicgJiYgdHlwZW9mIGFyZ3NbMV0gPT09ICdzdHJpbmcnICYmIExPT1BCQUNLLmhhcyhhcmdzWzFdKSkgewogICAgICBhcmdzWzFdID0gJzAuMC4wLjAnOwogICAgfQogICAgcmV0dXJuIG9yaWdpbmFsTGlzdGVuLmFwcGx5KHRoaXMsIGFyZ3MpOwogIH07Cn0K' | base64 -d > [redacted-path]/ensure-bind.cjs
+#7 CACHED
+#8 [4/7] COPY package*.json package-lock.json* ./
+#8 CACHED
+#9 [5/7] RUN npm ci || npm install --legacy-peer-deps
+#9 0.403 npm error code EUSAGE
+#9 0.406 npm error
+#9 0.406 npm error The `npm ci` command can only install with an existing package-lock.json or
+#9 0.406 npm error npm-shrinkwrap.json with lockfileVersion >= 1. Run an install with npm@5 or
+#9 0.406 npm error later to generate a package-lock.json file, then try again.
+#9 0.406 npm error
+#9 0.406 npm error Clean install a project
+#9 0.406 npm error
+#9 0.406 npm error Usage:
+#9 0.406 npm error npm ci
+#9 0.406 npm error
+#9 0.406 npm error Options:
+#9 0.406 npm error [--install-strategy <hoisted|nested|shallow|linked>] [--legacy-bundling]
+#9 0.406 npm error [--global-style] [--omit <dev|optional|peer> [--omit <dev|optional|peer> ...]]
+#9 0.406 npm error [--include <prod|dev|optional|peer> [--include <prod|dev|optional|peer> ...]]
+#9 0.406 npm error [--strict-peer-deps] [--foreground-scripts] [--ignore-scripts] [--no-audit]
+#9 0.406 npm error [--no-bin-links] [--no-fund] [--dry-run]
+#9 0.406 npm error [-w|--workspace <workspace-name> [-w|--workspace <workspace-name> ...]]
+#9 0.406 npm error [-ws|--workspaces] [--include-workspace-root] [--install-links]
+#9 0.406 npm error
+#9 0.406 npm error aliases: clean-install, ic, install-clean, isntall-clean
+#9 0.406 npm error
+#9 0.406 npm error Run "npm help ci" for more info
+#9 0.406 npm error A complete log of this run can be found in: [redacted-path]/_logs/2026-12-23T00_29_14_353Z-debug-0.log
+#9 27.29 npm error code EBADPLATFORM
+#9 27.29 npm error notsup Unsupported platform for @rolldown/binding-wasm32-wasi@1.5.1: wanted {"cpu":"wasm32"} (current: {"cpu":"x64"})
+#9 27.29 npm error notsup Valid cpu:  wasm32
+#9 27.29 npm error notsup Actual cpu: x64
+#9 27.29 npm error A complete log of this run can be found in: [redacted-path]/_logs/2026-12-23T00_29_14_734Z-debug-0.log
+#9 ERROR: process "/bin/sh -c npm ci || npm install --legacy-peer-deps" did not complete successfully: exit code: 1
+------
+ > [5/7] RUN npm ci || npm install --legacy-peer-deps:
+0.406 npm error
+0.406 npm error aliases: clean-install, ic, install-clean, isntall-clean
+0.406 npm error
+0.406 npm error Run "npm help ci" for more info
+0.406 npm error A complete log of this run can be found in: [redacted-path]/_logs/2026-12-23T00_29_14_353Z-debug-0.log
+27.29 npm error code EBADPLATFORM
+27.29 npm error notsup Unsupported platform for @rolldown/binding-wasm32-wasi@1.5.1: wanted {"cpu":"wasm32"} (current: {"cpu":"x64"})
+27.29 npm error notsup Valid cpu:  wasm32
+27.29 npm error notsup Actual cpu: x64
+27.29 npm error A complete log of this run can be found in: [redacted-path]/_logs/2026-12-23T00_29_14_734Z-debug-0.log
+------
+WARNING: local cache import at /srv/deployxa/cache/buildkit/e776134d-c9d8-4a99-8153-310e9db03bdd not found due to err: could not read /srv/deployxa/cache/buildkit/e776134d-c9d8-4a99-8153-310e9db03bdd/index.json: open /srv/deployxa/cache/buildkit/e776134d-c9d8-4a99-8153-310e9db03bdd/index.json: no such file or directory
+Dockerfile:8
+--------------------
+   6 |     ENV __VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS=".deployxa.online,.deployxa.com,.deployxa.cloud,.deployxa.site,.deployxa.app,.preview.deployxa.com,localhost"
+   7 |     COPY package*.json package-lock.json* ./
+   8 | >>> RUN npm ci || npm install --legacy-peer-deps
+   9 |     COPY . .
+  10 |     RUN npm run build
+--------------------
+ERROR: failed to solve: process "/bin/sh -c npm ci || npm install --legacy-peer-deps" did not complete successfully: exit code: 1
+[System] Docker build failed: Isolated build failed: BuildKit build failed: #0 building with "deployxa-buildkit" instance using docker-container driver
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 2.55kB done
+#1 DONE 0.0s
+#2 [internal] load metadata for docker.io/library/node:22-alpine
+#2 DONE 0.2s
+#3 [internal] load .dockerignore
+#3 transferring context: 162B done
+#3 DONE 0.0s
+#4 [1/7] FROM docker.io/library/node:22-alpine@sha256:[container-hash]
+#4 resolve docker.io/library/node:22-alpine@sha256:[container-hash] 0.0s done
+#4 DONE 0.0s
+#5 [internal] load build context
+#5 transferring context: 4.21kB done
+#5 DONE 0.0s
+#6 [2/7] WORKDIR /app
+#6 CACHED
+#7 [3/7] RUN mkdir -p [redacted-path] && printf '%s' 'J3VzZSBzdHJpY3QnOwppZiAocHJvY2Vzcy5lbnYuREVQTE9ZWEFfRk9SQ0VfQklORCAhPT0gJzAnKSB7CiAgLy8gQWxsb3cgRGVwbG95WGEgY2xvdWQgaG9zdHMgaW4gVml0ZSAodjUuNC4xMisgYW5kIHY2KykgdG8gYXZvaWQgaG9zdCBibG9ja2luZwogIGNvbnN0IGRlZmF1bHRWaXRlQWxsb3dlZCA9ICcuZGVwbG95eGEub25saW5lLC5kZXBsb3l4YS5jb20sLmRlcGxveXhhLmNsb3VkLC5kZXBsb3l4YS5zaXRlLC5kZXBsb3l4YS5hcHAsLnByZXZpZXcuZGVwbG95eGEuY29tLGxvY2FsaG9zdCc7CiAgY29uc3QgZXhpc3RpbmdWaXRlQWxsb3dlZCA9IHByb2Nlc3MuZW52Ll9fVklURV9BRERJVElPTkFMX1NFUlZFUl9BTExPV0VEX0hPU1RTOwogIGlmICghZXhpc3RpbmdWaXRlQWxsb3dlZCkgewogICAgcHJvY2Vzcy5lbnYuX19WSVRFX0FERElUSU9OQUxfU0VSVkVSX0FMTE9XRURfSE9TVFMgPSBkZWZhdWx0Vml0ZUFsbG93ZWQ7CiAgfSBlbHNlIGlmICghZXhpc3RpbmdWaXRlQWxsb3dlZC5pbmNsdWRlcygnLmRlcGxveXhhLm9ubGluZScpKSB7CiAgICBwcm9jZXNzLmVudi5fX1ZJVEVfQURESVRJT05BTF9TRVJWRVJfQUxMT1dFRF9IT1NUUyA9IGV4aXN0aW5nVml0ZUFsbG93ZWQgKyAnLCcgKyBkZWZhdWx0Vml0ZUFsbG93ZWQ7CiAgfQoKICBjb25zdCBuZXQgPSByZXF1aXJlKCduZXQnKTsKICBjb25zdCBMT09QQkFDSyA9IG5ldyBTZXQoWydsb2NhbGhvc3QnLCAnMTI3LjAuMC4xJywgJzo6MScsICcwOjA6MDowOjA6MDowOjEnLCAnOjpmZmZmOjEyNy4wLjAuMSddKTsKICBjb25zdCByZXdyaXRlID0gKG9wdGlvbnMpID0+IHsKICAgIGlmICghb3B0aW9ucyB8fCB0eXBlb2Ygb3B0aW9ucyAhPT0gJ29iamVjdCcpIHJldHVybiBvcHRpb25zOwogICAgaWYgKHR5cGVvZiBvcHRpb25zLmhvc3QgPT09ICdzdHJpbmcnICYmIExPT1BCQUNLLmhhcyhvcHRpb25zLmhvc3QpKSB7CiAgICAgIHJldHVybiB7IC4uLm9wdGlvbnMsIGhvc3Q6ICcwLjAuMC4wJyB9OwogICAgfQogICAgcmV0dXJuIG9wdGlvbnM7CiAgfTsKICBjb25zdCBvcmlnaW5hbExpc3RlbiA9IG5ldC5TZXJ2ZXIucHJvdG90eXBlLmxpc3RlbjsKICBuZXQuU2VydmVyLnByb3RvdHlwZS5saXN0ZW4gPSBmdW5jdGlvbiAoLi4uYXJncykgewogICAgaWYgKGFyZ3MubGVuZ3RoICYmIGFyZ3NbMF0gIT09IG51bGwgJiYgdHlwZW9mIGFyZ3NbMF0gPT09ICdvYmplY3QnKSB7CiAgICAgIGFyZ3NbMF0gPSByZXdyaXRlKGFyZ3NbMF0pOwogICAgfSBlbHNlIGlmICh0eXBlb2YgYXJnc1swXSA9PT0gJ251bWJlcicgJiYgdHlwZW9mIGFyZ3NbMV0gPT09ICdzdHJpbmcnICYmIExPT1BCQUNLLmhhcyhhcmdzWzFdKSkgewogICAgICBhcmdzWzFdID0gJzAuMC4wLjAnOwogICAgfQogICAgcmV0dXJuIG9yaWdpbmFsTGlzdGVuLmFwcGx5KHRoaXMsIGFyZ3MpOwogIH07Cn0K' | base64 -d > [redacted-path]/ensure-bind.cjs
+#7 CACHED
+#8 [4/7] COPY package*.json package-lock.json* ./
+#8 CACHED
+#9 [5/7] RUN npm ci || npm install --legacy-peer-deps
+#9 0.403 npm error code EUSAGE
+#9 0.406 npm error
+#9 0.406 npm error The `npm ci` command can only install with an existing package-lock.json or
+#9 0.406 npm error npm-shrinkwrap.json with lockfileVersion >= 1. Run an install with npm@5 or
+#9 0.406 npm error later to generate a package-lock.json file, then try again.
+#9 0.406 npm error
+#9 0.406 npm error Clean install a project
+#9 0.406 npm error
+#9 0.406 npm error Usage:
+#9 0.406 npm error npm ci
+#9 0.406 npm error
+#9 0.406 npm error Options:
+#9 0.406 npm error [--install-strategy <hoisted|nested|shallow|linked>] [--legacy-bundling]
+#9 0.406 npm error [--global-style] [--omit <dev|optional|peer> [--omit <dev|optional|peer> ...]]
+#9 0.406 npm error [--include <prod|dev|optional|peer> [--include <prod|dev|optional|peer> ...]]
+#9 0.406 npm error [--strict-peer-deps] [--foreground-scripts] [--ignore-scripts] [--no-audit]
+#9 0.406 npm error [--no-bin-links] [--no-fund] [--dry-run]
+#9 0.406 npm error [-w|--workspace <workspace-name> [-w|--workspace <workspace-name> ...]]
+#9 0.406 npm error [-ws|--workspaces] [--include-workspace-root] [--install-links]
+#9 0.406 npm error
+#9 0.406 npm error aliases: clean-install, ic, install-clean, isntall-clean
+#9 0.406 npm error
+#9 0.406 npm error Run "npm help ci" for more info
+#9 0.406 npm error A complete log of this run can be found in: [redacted-path]/_logs/2026-12-23T00_29_14_353Z-debug-0.log
+#9 27.29 npm error code EBADPLATFORM
+#9 27.29 npm error notsup Unsupported platform for @rolldown/binding-wasm32-wasi@1.5.1: wanted {"cpu":"wasm32"} (current: {"cpu":"x64"})
+#9 27.29 npm error notsup Valid cpu:  wasm32
+#9 27.29 npm error notsup Actual cpu: x64
+#9 27.29 npm error A complete log of this run can be found in: [redacted-path]/_logs/2026-12-23T00_29_14_734Z-debug-0.log
+#9 ERROR: process "/bin/sh -c npm ci || npm install --legacy-peer-deps" did not complete successfully: exit code: 1
+------
+ > [5/7] RUN npm ci || npm install --legacy-peer-deps:
+0.406 npm error
+0.406 npm error aliases: clean-install, ic, install-clean, isntall-clean
+0.406 npm error
+0.406 npm error Run "npm help ci" for more info
+0.406 npm error A complete log of this run can be found in: [redacted-path]/_logs/2026-12-23T00_29_14_353Z-debug-0.log
+27.29 npm error code EBADPLATFORM
+27.29 npm error notsup Unsupported platform for @rolldown/binding-wasm32-wasi@1.5.1: wanted {"cpu":"wasm32"} (current: {"cpu":"x64"})
+27.29 npm error notsup Valid cpu:  wasm32
+27.29 npm error notsup Actual cpu: x64
+27.29 npm error A complete log of this run can be found in: [redacted-path]/_logs/2026-12-23T00_29_14_734Z-debug-0.log
+------
+WARNING: local cache import at /srv/deployxa/cache/buildkit/e776134d-c9d8-4a99-8153-310e9db03bdd not found due to err: could not read /srv/deployxa/cache/buildkit/e776134d-c9d8-4a99-8153-310e9db03bdd/index.json: open /srv/deployxa/cache/buildkit/e776134d-c9d8-4a99-8153-310e9db03bdd/index.json: no such file or directory
+Dockerfile:8
+--------------------
+   6 |     ENV __VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS=".deployxa.online,.deployxa.com,.deployxa.cloud,.deployxa.site,.deployxa.app,.preview.deployxa.com,localhost"
+   7 |     COPY package*.json package-lock.json* ./
+   8 | >>> RUN npm ci || npm install --legacy-peer-deps
+   9 |     COPY . .
+  10 |     RUN npm run build
+--------------------
+ERROR: failed to solve: process "/bin/sh -c npm ci || npm install --legacy-peer-deps" did not complete successfully: exit code: 1
+[Auto-Repair] Build failure detected. Analyzing stderr log with AI Cloud Engineer...
+[Auto-Repair] Build failed due to missing @rolldown/binding-wasm32-wasi. Auto-installed @rolldown/binding-wasm32-wasi and resumed deployment.
+[Auto-Repair] Retrying build (attempt 3 of 3)...
+[System] Initiating build for image: registry.deployxa.com/deployxa/e776134d-c9d8-4a99-8153-310e9db03bdd:10443391-749d-4897-91f2-73284f0b5860
+[BuildKit Sandbox] Building "registry.deployxa.com/deployxa/e776134d-c9d8-4a99-8153-310e9db03bdd:10443391-749d-4897-91f2-73284f0b5860" with isolated runner [deployxa-buildkit]...
+[BuildKit Cache] Distributed layer caching enabled (type=local)
+#0 building with "deployxa-buildkit" instance using docker-container driver
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 2.55kB done
+#1 DONE 0.0s
+#2 [internal] load metadata for docker.io/library/node:22-alpine
+#2 DONE 0.2s
+#3 [internal] load .dockerignore
+#3 transferring context: 162B done
+#3 DONE 0.0s
+#4 [1/7] FROM docker.io/library/node:22-alpine@sha256:[container-hash]
+#4 resolve docker.io/library/node:22-alpine@sha256:[container-hash] done
+#4 DONE 0.0s
+#5 [internal] load build context
+#5 transferring context: 3.21kB done
+#5 DONE 0.0s
+#6 [3/7] RUN mkdir -p [redacted-path] && printf '%s' 'J3VzZSBzdHJpY3QnOwppZiAocHJvY2Vzcy5lbnYuREVQTE9ZWEFfRk9SQ0VfQklORCAhPT0gJzAnKSB7CiAgLy8gQWxsb3cgRGVwbG95WGEgY2xvdWQgaG9zdHMgaW4gVml0ZSAodjUuNC4xMisgYW5kIHY2KykgdG8gYXZvaWQgaG9zdCBibG9ja2luZwogIGNvbnN0IGRlZmF1bHRWaXRlQWxsb3dlZCA9ICcuZGVwbG95eGEub25saW5lLC5kZXBsb3l4YS5jb20sLmRlcGxveXhhLmNsb3VkLC5kZXBsb3l4YS5zaXRlLC5kZXBsb3l4YS5hcHAsLnByZXZpZXcuZGVwbG95eGEuY29tLGxvY2FsaG9zdCc7CiAgY29uc3QgZXhpc3RpbmdWaXRlQWxsb3dlZCA9IHByb2Nlc3MuZW52Ll9fVklURV9BRERJVElPTkFMX1NFUlZFUl9BTExPV0VEX0hPU1RTOwogIGlmICghZXhpc3RpbmdWaXRlQWxsb3dlZCkgewogICAgcHJvY2Vzcy5lbnYuX19WSVRFX0FERElUSU9OQUxfU0VSVkVSX0FMTE9XRURfSE9TVFMgPSBkZWZhdWx0Vml0ZUFsbG93ZWQ7CiAgfSBlbHNlIGlmICghZXhpc3RpbmdWaXRlQWxsb3dlZC5pbmNsdWRlcygnLmRlcGxveXhhLm9ubGluZScpKSB7CiAgICBwcm9jZXNzLmVudi5fX1ZJVEVfQURESVRJT05BTF9TRVJWRVJfQUxMT1dFRF9IT1NUUyA9IGV4aXN0aW5nVml0ZUFsbG93ZWQgKyAnLCcgKyBkZWZhdWx0Vml0ZUFsbG93ZWQ7CiAgfQoKICBjb25zdCBuZXQgPSByZXF1aXJlKCduZXQnKTsKICBjb25zdCBMT09QQkFDSyA9IG5ldyBTZXQoWydsb2NhbGhvc3QnLCAnMTI3LjAuMC4xJywgJzo6MScsICcwOjA6MDowOjA6MDowOjEnLCAnOjpmZmZmOjEyNy4wLjAuMSddKTsKICBjb25zdCByZXdyaXRlID0gKG9wdGlvbnMpID0+IHsKICAgIGlmICghb3B0aW9ucyB8fCB0eXBlb2Ygb3B0aW9ucyAhPT0gJ29iamVjdCcpIHJldHVybiBvcHRpb25zOwogICAgaWYgKHR5cGVvZiBvcHRpb25zLmhvc3QgPT09ICdzdHJpbmcnICYmIExPT1BCQUNLLmhhcyhvcHRpb25zLmhvc3QpKSB7CiAgICAgIHJldHVybiB7IC4uLm9wdGlvbnMsIGhvc3Q6ICcwLjAuMC4wJyB9OwogICAgfQogICAgcmV0dXJuIG9wdGlvbnM7CiAgfTsKICBjb25zdCBvcmlnaW5hbExpc3RlbiA9IG5ldC5TZXJ2ZXIucHJvdG90eXBlLmxpc3RlbjsKICBuZXQuU2VydmVyLnByb3RvdHlwZS5saXN0ZW4gPSBmdW5jdGlvbiAoLi4uYXJncykgewogICAgaWYgKGFyZ3MubGVuZ3RoICYmIGFyZ3NbMF0gIT09IG51bGwgJiYgdHlwZW9mIGFyZ3NbMF0gPT09ICdvYmplY3QnKSB7CiAgICAgIGFyZ3NbMF0gPSByZXdyaXRlKGFyZ3NbMF0pOwogICAgfSBlbHNlIGlmICh0eXBlb2YgYXJnc1swXSA9PT0gJ251bWJlcicgJiYgdHlwZW9mIGFyZ3NbMV0gPT09ICdzdHJpbmcnICYmIExPT1BCQUNLLmhhcyhhcmdzWzFdKSkgewogICAgICBhcmdzWzFdID0gJzAuMC4wLjAnOwogICAgfQogICAgcmV0dXJuIG9yaWdpbmFsTGlzdGVuLmFwcGx5KHRoaXMsIGFyZ3MpOwogIH07Cn0K' | base64 -d > [redacted-path]/ensure-bind.cjs
+#6 CACHED
+#7 [2/7] WORKDIR /app
+#7 CACHED
+#8 [4/7] COPY package*.json package-lock.json* ./
+#8 CACHED
+#9 [5/7] RUN npm ci || npm install --legacy-peer-deps
+#9 0.397 npm error code EUSAGE
+#9 0.400 npm error
+#9 0.400 npm error The `npm ci` command can only install with an existing package-lock.json or
+#9 0.400 npm error npm-shrinkwrap.json with lockfileVersion >= 1. Run an install with npm@5 or
+#9 0.400 npm error later to generate a package-lock.json file, then try again.
+#9 0.400 npm error
+#9 0.400 npm error Clean install a project
+#9 0.400 npm error
+#9 0.400 npm error Usage:
+#9 0.400 npm error npm ci
+#9 0.400 npm error
+#9 0.400 npm error Options:
+#9 0.400 npm error [--install-strategy <hoisted|nested|shallow|linked>] [--legacy-bundling]
+#9 0.400 npm error [--global-style] [--omit <dev|optional|peer> [--omit <dev|optional|peer> ...]]
+#9 0.400 npm error [--include <prod|dev|optional|peer> [--include <prod|dev|optional|peer> ...]]
+#9 0.400 npm error [--strict-peer-deps] [--foreground-scripts] [--ignore-scripts] [--no-audit]
+#9 0.400 npm error [--no-bin-links] [--no-fund] [--dry-run]
+#9 0.400 npm error [-w|--workspace <workspace-name> [-w|--workspace <workspace-name> ...]]
+#9 0.400 npm error [-ws|--workspaces] [--include-workspace-root] [--install-links]
+#9 0.400 npm error
+#9 0.400 npm error aliases: clean-install, ic, install-clean, isntall-clean
+#9 0.400 npm error
+#9 0.400 npm error Run "npm help ci" for more info
+#9 0.400 npm error A complete log of this run can be found in: [redacted-path]/_logs/2026-12-23T00_29_43_330Z-debug-0.log
+#9 32.79 npm error code EBADPLATFORM
+#9 32.79 npm error notsup Unsupported platform for @rolldown/binding-wasm32-wasi@1.5.1: wanted {"cpu":"wasm32"} (current: {"cpu":"x64"})
+#9 32.79 npm error notsup Valid cpu:  wasm32
+#9 32.79 npm error notsup Actual cpu: x64
+#9 32.79 npm error A complete log of this run can be found in: [redacted-path]/_logs/2026-12-23T00_29_43_709Z-debug-0.log
+#9 ERROR: process "/bin/sh -c npm ci || npm install --legacy-peer-deps" did not complete successfully: exit code: 1
+------
+ > [5/7] RUN npm ci || npm install --legacy-peer-deps:
+0.400 npm error
+0.400 npm error aliases: clean-install, ic, install-clean, isntall-clean
+0.400 npm error
+0.400 npm error Run "npm help ci" for more info
+0.400 npm error A complete log of this run can be found in: [redacted-path]/_logs/2026-12-23T00_29_43_330Z-debug-0.log
+32.79 npm error code EBADPLATFORM
+32.79 npm error notsup Unsupported platform for @rolldown/binding-wasm32-wasi@1.5.1: wanted {"cpu":"wasm32"} (current: {"cpu":"x64"})
+32.79 npm error notsup Valid cpu:  wasm32
+32.79 npm error notsup Actual cpu: x64
+32.79 npm error A complete log of this run can be found in: [redacted-path]/_logs/2026-12-23T00_29_43_709Z-debug-0.log
+------
+WARNING: local cache import at /srv/deployxa/cache/buildkit/e776134d-c9d8-4a99-8153-310e9db03bdd not found due to err: could not read /srv/deployxa/cache/buildkit/e776134d-c9d8-4a99-8153-310e9db03bdd/index.json: open /srv/deployxa/cache/buildkit/e776134d-c9d8-4a99-8153-310e9db03bdd/index.json: no such file or directory
+Dockerfile:8
+--------------------
+   6 |     ENV __VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS=".deployxa.online,.deployxa.com,.deployxa.cloud,.deployxa.site,.deployxa.app,.preview.deployxa.com,localhost"
+   7 |     COPY package*.json package-lock.json* ./
+   8 | >>> RUN npm ci || npm install --legacy-peer-deps
+   9 |     COPY . .
+  10 |     RUN npm run build
+--------------------
+ERROR: failed to solve: process "/bin/sh -c npm ci || npm install --legacy-peer-deps" did not complete successfully: exit code: 1
+[System] Docker build failed: Isolated build failed: BuildKit build failed: #0 building with "deployxa-buildkit" instance using docker-container driver
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 2.55kB done
+#1 DONE 0.0s
+#2 [internal] load metadata for docker.io/library/node:22-alpine
+#2 DONE 0.2s
+#3 [internal] load .dockerignore
+#3 transferring context: 162B done
+#3 DONE 0.0s
+#4 [1/7] FROM docker.io/library/node:22-alpine@sha256:[container-hash]
+#4 resolve docker.io/library/node:22-alpine@sha256:[container-hash] done
+#4 DONE 0.0s
+#5 [internal] load build context
+#5 transferring context: 3.21kB done
+#5 DONE 0.0s
+#6 [3/7] RUN mkdir -p [redacted-path] && printf '%s' 'J3VzZSBzdHJpY3QnOwppZiAocHJvY2Vzcy5lbnYuREVQTE9ZWEFfRk9SQ0VfQklORCAhPT0gJzAnKSB7CiAgLy8gQWxsb3cgRGVwbG95WGEgY2xvdWQgaG9zdHMgaW4gVml0ZSAodjUuNC4xMisgYW5kIHY2KykgdG8gYXZvaWQgaG9zdCBibG9ja2luZwogIGNvbnN0IGRlZmF1bHRWaXRlQWxsb3dlZCA9ICcuZGVwbG95eGEub25saW5lLC5kZXBsb3l4YS5jb20sLmRlcGxveXhhLmNsb3VkLC5kZXBsb3l4YS5zaXRlLC5kZXBsb3l4YS5hcHAsLnByZXZpZXcuZGVwbG95eGEuY29tLGxvY2FsaG9zdCc7CiAgY29uc3QgZXhpc3RpbmdWaXRlQWxsb3dlZCA9IHByb2Nlc3MuZW52Ll9fVklURV9BRERJVElPTkFMX1NFUlZFUl9BTExPV0VEX0hPU1RTOwogIGlmICghZXhpc3RpbmdWaXRlQWxsb3dlZCkgewogICAgcHJvY2Vzcy5lbnYuX19WSVRFX0FERElUSU9OQUxfU0VSVkVSX0FMTE9XRURfSE9TVFMgPSBkZWZhdWx0Vml0ZUFsbG93ZWQ7CiAgfSBlbHNlIGlmICghZXhpc3RpbmdWaXRlQWxsb3dlZC5pbmNsdWRlcygnLmRlcGxveXhhLm9ubGluZScpKSB7CiAgICBwcm9jZXNzLmVudi5fX1ZJVEVfQURESVRJT05BTF9TRVJWRVJfQUxMT1dFRF9IT1NUUyA9IGV4aXN0aW5nVml0ZUFsbG93ZWQgKyAnLCcgKyBkZWZhdWx0Vml0ZUFsbG93ZWQ7CiAgfQoKICBjb25zdCBuZXQgPSByZXF1aXJlKCduZXQnKTsKICBjb25zdCBMT09QQkFDSyA9IG5ldyBTZXQoWydsb2NhbGhvc3QnLCAnMTI3LjAuMC4xJywgJzo6MScsICcwOjA6MDowOjA6MDowOjEnLCAnOjpmZmZmOjEyNy4wLjAuMSddKTsKICBjb25zdCByZXdyaXRlID0gKG9wdGlvbnMpID0+IHsKICAgIGlmICghb3B0aW9ucyB8fCB0eXBlb2Ygb3B0aW9ucyAhPT0gJ29iamVjdCcpIHJldHVybiBvcHRpb25zOwogICAgaWYgKHR5cGVvZiBvcHRpb25zLmhvc3QgPT09ICdzdHJpbmcnICYmIExPT1BCQUNLLmhhcyhvcHRpb25zLmhvc3QpKSB7CiAgICAgIHJldHVybiB7IC4uLm9wdGlvbnMsIGhvc3Q6ICcwLjAuMC4wJyB9OwogICAgfQogICAgcmV0dXJuIG9wdGlvbnM7CiAgfTsKICBjb25zdCBvcmlnaW5hbExpc3RlbiA9IG5ldC5TZXJ2ZXIucHJvdG90eXBlLmxpc3RlbjsKICBuZXQuU2VydmVyLnByb3RvdHlwZS5saXN0ZW4gPSBmdW5jdGlvbiAoLi4uYXJncykgewogICAgaWYgKGFyZ3MubGVuZ3RoICYmIGFyZ3NbMF0gIT09IG51bGwgJiYgdHlwZW9mIGFyZ3NbMF0gPT09ICdvYmplY3QnKSB7CiAgICAgIGFyZ3NbMF0gPSByZXdyaXRlKGFyZ3NbMF0pOwogICAgfSBlbHNlIGlmICh0eXBlb2YgYXJnc1swXSA9PT0gJ251bWJlcicgJiYgdHlwZW9mIGFyZ3NbMV0gPT09ICdzdHJpbmcnICYmIExPT1BCQUNLLmhhcyhhcmdzWzFdKSkgewogICAgICBhcmdzWzFdID0gJzAuMC4wLjAnOwogICAgfQogICAgcmV0dXJuIG9yaWdpbmFsTGlzdGVuLmFwcGx5KHRoaXMsIGFyZ3MpOwogIH07Cn0K' | base64 -d > [redacted-path]/ensure-bind.cjs
+#6 CACHED
+#7 [2/7] WORKDIR /app
+#7 CACHED
+#8 [4/7] COPY package*.json package-lock.json* ./
+#8 CACHED
+#9 [5/7] RUN npm ci || npm install --legacy-peer-deps
+#9 0.397 npm error code EUSAGE
+#9 0.400 npm error
+#9 0.400 npm error The `npm ci` command can only install with an existing package-lock.json or
+#9 0.400 npm error npm-shrinkwrap.json with lockfileVersion >= 1. Run an install with npm@5 or
+#9 0.400 npm error later to generate a package-lock.json file, then try again.
+#9 0.400 npm error
+#9 0.400 npm error Clean install a project
+#9 0.400 npm error
+#9 0.400 npm error Usage:
+#9 0.400 npm error npm ci
+#9 0.400 npm error
+#9 0.400 npm error Options:
+#9 0.400 npm error [--install-strategy <hoisted|nested|shallow|linked>] [--legacy-bundling]
+#9 0.400 npm error [--global-style] [--omit <dev|optional|peer> [--omit <dev|optional|peer> ...]]
+#9 0.400 npm error [--include <prod|dev|optional|peer> [--include <prod|dev|optional|peer> ...]]
+#9 0.400 npm error [--strict-peer-deps] [--foreground-scripts] [--ignore-scripts] [--no-audit]
+#9 0.400 npm error [--no-bin-links] [--no-fund] [--dry-run]
+#9 0.400 npm error [-w|--workspace <workspace-name> [-w|--workspace <workspace-name> ...]]
+#9 0.400 npm error [-ws|--workspaces] [--include-workspace-root] [--install-links]
+#9 0.400 npm error
+#9 0.400 npm error aliases: clean-install, ic, install-clean, isntall-clean
+#9 0.400 npm error
+#9 0.400 npm error Run "npm help ci" for more info
+#9 0.400 npm error A complete log of this run can be found in: [redacted-path]/_logs/2026-12-23T00_29_43_330Z-debug-0.log
+#9 32.79 npm error code EBADPLATFORM
+#9 32.79 npm error notsup Unsupported platform for @rolldown/binding-wasm32-wasi@1.5.1: wanted {"cpu":"wasm32"} (current: {"cpu":"x64"})
+#9 32.79 npm error notsup Valid cpu:  wasm32
+#9 32.79 npm error notsup Actual cpu: x64
+#9 32.79 npm error A complete log of this run can be found in: [redacted-path]/_logs/2026-12-23T00_29_43_709Z-debug-0.log
+#9 ERROR: process "/bin/sh -c npm ci || npm install --legacy-peer-deps" did not complete successfully: exit code: 1
+------
+ > [5/7] RUN npm ci || npm install --legacy-peer-deps:
+0.400 npm error
+0.400 npm error aliases: clean-install, ic, install-clean, isntall-clean
+0.400 npm error
+0.400 npm error Run "npm help ci" for more info
+0.400 npm error A complete log of this run can be found in: [redacted-path]/_logs/2026-12-23T00_29_43_330Z-debug-0.log
+32.79 npm error code EBADPLATFORM
+32.79 npm error notsup Unsupported platform for @rolldown/binding-wasm32-wasi@1.5.1: wanted {"cpu":"wasm32"} (current: {"cpu":"x64"})
+32.79 npm error notsup Valid cpu:  wasm32
+32.79 npm error notsup Actual cpu: x64
+32.79 npm error A complete log of this run can be found in: [redacted-path]/_logs/2026-12-23T00_29_43_709Z-debug-0.log
+------
+WARNING: local cache import at /srv/deployxa/cache/buildkit/e776134d-c9d8-4a99-8153-310e9db03bdd not found due to err: could not read /srv/deployxa/cache/buildkit/e776134d-c9d8-4a99-8153-310e9db03bdd/index.json: open /srv/deployxa/cache/buildkit/e776134d-c9d8-4a99-8153-310e9db03bdd/index.json: no such file or directory
+Dockerfile:8
+--------------------
+   6 |     ENV __VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS=".deployxa.online,.deployxa.com,.deployxa.cloud,.deployxa.site,.deployxa.app,.preview.deployxa.com,localhost"
+   7 |     COPY package*.json package-lock.json* ./
+   8 | >>> RUN npm ci || npm install --legacy-peer-deps
+   9 |     COPY . .
+  10 |     RUN npm run build
+--------------------
+ERROR: failed to solve: process "/bin/sh -c npm ci || npm install --legacy-peer-deps" did not complete successfully: exit code: 1
+[Fatal Error] Build failed: 10 |     RUN npm run build -------------------- ERROR: failed to solve: process "/bin/sh -c npm ci || npm install --legacy-peer-deps" did not complete successfully: exit code: 1
+[Diagnosis][DEPENDENCY_INSTALL] Dependency installation failed: The package manager could not install one or more application dependencies.
+  1. Run the same install command locally and fix the reported dependency or lockfile error.
+  2. Commit the corrected lockfile and regenerate it with a compatible runtime version.
+  3. For native dependencies, install required OS packages in a Dockerfile and redeploy.
+[Advisor] DXA-LM diagnosis: [MISSING_RUNTIME_DEPENDENCY] The application started but a required class or module was not present in the image. Human review required.
+Follow
+
+Deployxa Support & AI
+
