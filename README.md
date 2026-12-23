@@ -4,7 +4,7 @@
 
 Built for **Cosmo Hacks 2026** (*Tech for Student & Community Life*).
 
-- **Live link:** `https://ais-pre-lfnrxhnn6lg4vo5g5rcwpk-86897600373.us-east1.run.app`
+- **Live link:** `think-first.ai.studio`
 - **Preview:** _[Screenshot / GIF placeholder: AI pause screen (30s Urge Pause) → step-by-step solo lesson → Socratic hint → completion & AI-free streak → Think Report]_
 
 ## What ThinkFirst Does
